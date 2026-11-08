@@ -13,7 +13,8 @@ const g_PanelEnabled =
     weather: true,
     damage: true,
     trackMap: true,
-    laptime: false
+    laptime: false,
+    twitchChat: false
 };
 
 /**
@@ -28,7 +29,8 @@ function ApplyPanelVisibility()
         trackMap: document.getElementById('track-map-panel'),
         weather: document.getElementById('weather-panel'),
         laptime: document.getElementById('laptime-log'),
-        damage: document.getElementById('damage-panel')
+        damage: document.getElementById('damage-panel'),
+        twitchChat: document.getElementById('twitch-chat-panel')
     };
 
     Object.entries(panels).forEach(([key, panel]) =>
@@ -50,6 +52,10 @@ function UpdateOverlaySettings(settings)
     g_PanelEnabled.weather   = settings.driving_weather?.enabled   ?? g_PanelEnabled.weather;
     g_PanelEnabled.damage    = settings.driving_damage?.enabled    ?? g_PanelEnabled.damage;
     g_PanelEnabled.trackMap  = settings.driving_track_map?.enabled ?? g_PanelEnabled.trackMap;
+
+    const twitchChat = settings.driving_twitch_chat;
+    const twitchChannel = (twitchChat?.channel || '').trim();
+    g_PanelEnabled.twitchChat = twitchChat?.enabled === true && twitchChannel !== '';
 
     const root = document.documentElement;
     ApplyPanelVisibility();
@@ -76,6 +82,20 @@ function UpdateOverlaySettings(settings)
     // track map panel (scaled through the panel's own this.scale)
     root.style.setProperty('--track-map-left', settings.driving_track_map.position_left);
     root.style.setProperty('--track-map-top', settings.driving_track_map.position_top);
+
+    // twitch chat panel
+    if (twitchChat)
+    {
+        root.style.setProperty('--twitch-chat-left', twitchChat.position_left);
+        root.style.setProperty('--twitch-chat-top', twitchChat.position_top);
+        root.style.setProperty('--twitch-chat-scale', twitchChat.scale ?? 1);
+
+        const twitchPanel = panelRegistry.get('TwitchChat');
+        if (twitchPanel)
+        {
+            twitchPanel.SetChannel(g_PanelEnabled.twitchChat ? twitchChannel : '');
+        }
+    }
 
     //
     //root.style.setProperty('--laptime-log-left', settings.driving_laptime_log.position_left);
@@ -148,6 +168,7 @@ panelRegistry.register('WorldMap', WorldMapPanel, '#track-map-panel');
 panelRegistry.register('Weather', WeatherPanel, '#weather-panel');
 //panelRegistry.register('LaptimeLog', LaptimeLog, '#laptime-log');
 panelRegistry.register('Damage', DamagePanel, '#damage-panel');
+panelRegistry.register('TwitchChat', TwitchChatPanel, '#twitch-chat-panel');
 
 // Make panels draggable
 const draggablePanels = new DraggablePanels(OnPanelMoved);
@@ -193,6 +214,9 @@ window.addEventListener('load', () =>
     draggablePanels.register('#weather-panel', '--weather-forecast-left', '--weather-forecast-top');
     draggablePanels.register('#damage-panel', '--damage-left', '--damage-top');
     draggablePanels.register('#laptime-log', '--laptime-log-left', '--laptime-log-top');
+    draggablePanels.register('#twitch-chat-panel', '--twitch-chat-left', '--twitch-chat-top');
+
+    ApplyPanelVisibility();
 
     if (!window.MOCK_MODE)
     {
