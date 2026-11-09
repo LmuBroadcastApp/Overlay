@@ -94,6 +94,12 @@ function UpdateOverlaySettings(settings)
         root.style.setProperty('--twitch-chat-top', twitchChat.position_top);
         root.style.setProperty('--twitch-chat-scale', twitchChat.scale ?? 1);
 
+        const twitchPanelEl = document.getElementById('twitch-chat-panel');
+        if (twitchPanelEl)
+        {
+            twitchPanelEl.classList.toggle('twitch-chat-transparent', twitchChat.transparent === true);
+        }
+
         const twitchPanel = panelRegistry.get('TwitchChat');
         if (twitchPanel)
         {

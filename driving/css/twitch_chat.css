@@ -9,6 +9,20 @@
     padding: var(--panel-padding);
 }
 
+#twitch-chat-panel.twitch-chat-transparent
+{
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 0;
+}
+
+#twitch-chat-panel.twitch-chat-transparent .pit-stop-header
+{
+    display: none;
+}
+
 #twitch-chat-panel .twitch-chat-messages
 {
     display: flex;
