@@ -86,6 +86,10 @@ function UpdateOverlaySettings(settings)
     // twitch chat panel
     if (twitchChat)
     {
+        root.style.setProperty('--twitch-chat-font-size', twitchChat.font_size ?? '0.9rem');
+        root.style.setProperty('--twitch-chat-height', twitchChat.height ?? '400px');
+        root.style.setProperty('--twitch-chat-width', twitchChat.width ?? '320px');
+
         root.style.setProperty('--twitch-chat-left', twitchChat.position_left);
         root.style.setProperty('--twitch-chat-top', twitchChat.position_top);
         root.style.setProperty('--twitch-chat-scale', twitchChat.scale ?? 1);

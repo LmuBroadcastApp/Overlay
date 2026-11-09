@@ -1,10 +1,12 @@
 #twitch-chat-panel
 {
+    height: var(--twitch-chat-height, auto);
+    width: var(--twitch-chat-width, 320px);
+
     left: var(--twitch-chat-left);
     top: var(--twitch-chat-top);
 
     padding: var(--panel-padding);
-    width: 320px;
 }
 
 #twitch-chat-panel .twitch-chat-messages
@@ -17,10 +19,10 @@
 
 #twitch-chat-panel .twitch-chat-message
 {
+    font-size: var(--twitch-chat-font-size, 0.9rem);
     padding: 2px 0;
 
     color: var(--text-primary);
-    font-size: 0.9em;
     line-height: 1.25;
 
     word-wrap: break-word;
