@@ -14,7 +14,7 @@ const g_PanelEnabled =
     damage: true,
     trackMap: true,
     laptime: false,
-    twitchChat: false
+    streamingChat: false
 };
 
 /**
@@ -30,7 +30,7 @@ function ApplyPanelVisibility()
         weather: document.getElementById('weather-panel'),
         laptime: document.getElementById('laptime-log'),
         damage: document.getElementById('damage-panel'),
-        twitchChat: document.getElementById('twitch-chat-panel')
+        streamingChat: document.getElementById('streaming-chat-panel')
     };
 
     Object.entries(panels).forEach(([key, panel]) =>
@@ -53,9 +53,9 @@ function UpdateOverlaySettings(settings)
     g_PanelEnabled.damage    = settings.driving_damage?.enabled    ?? g_PanelEnabled.damage;
     g_PanelEnabled.trackMap  = settings.driving_track_map?.enabled ?? g_PanelEnabled.trackMap;
 
-    const twitchChat = settings.driving_twitch_chat;
-    const twitchChannel = (twitchChat?.channel || '').trim();
-    g_PanelEnabled.twitchChat = twitchChat?.enabled === true && twitchChannel !== '';
+    const streamingChat = settings.driving_streaming_chat ?? settings.driving_twitch_chat;
+    const streamingChannel = (streamingChat?.channel || '').trim();
+    g_PanelEnabled.streamingChat = streamingChat?.enabled === true && streamingChannel !== '';
 
     const root = document.documentElement;
     ApplyPanelVisibility();
@@ -83,27 +83,27 @@ function UpdateOverlaySettings(settings)
     root.style.setProperty('--track-map-left', settings.driving_track_map.position_left);
     root.style.setProperty('--track-map-top', settings.driving_track_map.position_top);
 
-    // twitch chat panel
-    if (twitchChat)
+    // streaming chat panel
+    if (streamingChat)
     {
-        root.style.setProperty('--twitch-chat-font-size', twitchChat.font_size ?? '0.9rem');
-        root.style.setProperty('--twitch-chat-height', twitchChat.height ?? '400px');
-        root.style.setProperty('--twitch-chat-width', twitchChat.width ?? '320px');
+        root.style.setProperty('--streaming-chat-font-size', streamingChat.font_size ?? '0.9rem');
+        root.style.setProperty('--streaming-chat-height', streamingChat.height ?? '400px');
+        root.style.setProperty('--streaming-chat-width', streamingChat.width ?? '320px');
 
-        root.style.setProperty('--twitch-chat-left', twitchChat.position_left);
-        root.style.setProperty('--twitch-chat-top', twitchChat.position_top);
-        root.style.setProperty('--twitch-chat-scale', twitchChat.scale ?? 1);
+        root.style.setProperty('--streaming-chat-left', streamingChat.position_left);
+        root.style.setProperty('--streaming-chat-top', streamingChat.position_top);
+        root.style.setProperty('--streaming-chat-scale', streamingChat.scale ?? 1);
 
-        const twitchPanelEl = document.getElementById('twitch-chat-panel');
-        if (twitchPanelEl)
+        const streamingPanelEl = document.getElementById('streaming-chat-panel');
+        if (streamingPanelEl)
         {
-            twitchPanelEl.classList.toggle('twitch-chat-transparent', twitchChat.transparent === true);
+            streamingPanelEl.classList.toggle('streaming-chat-transparent', streamingChat.transparent === true);
         }
 
-        const twitchPanel = panelRegistry.get('TwitchChat');
-        if (twitchPanel)
+        const streamingPanel = panelRegistry.get('StreamingChat');
+        if (streamingPanel)
         {
-            twitchPanel.SetChannel(g_PanelEnabled.twitchChat ? twitchChannel : '');
+            streamingPanel.SetChannel(g_PanelEnabled.streamingChat ? streamingChannel : '');
         }
     }
 
@@ -173,12 +173,12 @@ webSocketWrapper.setCallback(callBacks);
 
 // Register panels
 panelRegistry.register('PitStopEstimation', PitStopEstimation, '#pit-stop-estimation');
+panelRegistry.register('StreamingChat', StreamingChatPanel, '#streaming-chat-panel');
 panelRegistry.register('TelemetryChart', TelemetryChart, '#telemetry-input-chart');
 panelRegistry.register('WorldMap', WorldMapPanel, '#track-map-panel');
 panelRegistry.register('Weather', WeatherPanel, '#weather-panel');
 //panelRegistry.register('LaptimeLog', LaptimeLog, '#laptime-log');
 panelRegistry.register('Damage', DamagePanel, '#damage-panel');
-panelRegistry.register('TwitchChat', TwitchChatPanel, '#twitch-chat-panel');
 
 // Make panels draggable
 const draggablePanels = new DraggablePanels(OnPanelMoved);
@@ -221,10 +221,10 @@ window.addEventListener('load', () =>
 
     draggablePanels.register('#pit-stop-estimation', '--pit-stop-estimation-left', '--pit-stop-estimation-top');
     draggablePanels.register('#telemetry-input-chart', '--telemetry-input-chart-left', '--telemetry-input-chart-top');
+    draggablePanels.register('#streaming-chat-panel', '--streaming-chat-left', '--streaming-chat-top');
     draggablePanels.register('#weather-panel', '--weather-forecast-left', '--weather-forecast-top');
-    draggablePanels.register('#damage-panel', '--damage-left', '--damage-top');
     draggablePanels.register('#laptime-log', '--laptime-log-left', '--laptime-log-top');
-    draggablePanels.register('#twitch-chat-panel', '--twitch-chat-left', '--twitch-chat-top');
+    draggablePanels.register('#damage-panel', '--damage-left', '--damage-top');
 
     ApplyPanelVisibility();
 

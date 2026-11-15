@@ -77,12 +77,12 @@ Panel visibility, positions, colours, fonts, tower columns and animation speeds 
 | **Damage** | Aero, body, suspension and brake damage with severity colouring |
 | **Weather** | Forecast plus grip, rain, temperature and wind |
 | **Track map** | Circuit outline with the player's position and warning zones |
-| **Twitch chat** | Live read-only Twitch chat (messages, names and channel emotes) for the configured channel |
+| **Streaming chat** | Live read-only streaming chat (messages, names and channel emotes) for the configured channel |
 
 The whole page is hidden while the game is not running in real time (for example during replays). Each panel has its own enable toggle, position and scale, controlled from the app's `Driving style` settings.
 
-### Twitch chat
-The Twitch chat panel is configured from the app's `Driving style` settings: enable the panel and enter the channel name. It connects anonymously to Twitch IRC over WebSocket, so it is read-only and needs no Twitch account or OAuth token. Without a channel the panel stays hidden, and channel changes reconnect the panel live.
+### Streaming chat
+The streaming chat panel is configured from the app's `Driving style` settings: enable the panel and enter the channel name. Twitch is the currently supported service; it connects anonymously to Twitch IRC over WebSocket, so it is read-only and needs no Twitch account or OAuth token. Without a channel the panel stays hidden, and channel changes reconnect the panel live. The service connections live in `shared/js/streaming_chat/` (`twitch.js` today; YouTube, Kick and others can be added beside it), while the panel markup, styling and rendering stay in the driving page.
 
 > `laptime_log` is present in the markup and script folder but is currently not registered in `driving/js/main.js`, so it is inactive.
 
@@ -118,7 +118,7 @@ LMUBroadcasOverlay/
 │   ├── css/
 │   └── js/
 │       ├── main.js
-│       ├── panels/        # telemetry, pit_stop_estimation, damage, weather, map, twitch_chat, laptime_log
+│       ├── panels/        # telemetry, pit_stop_estimation, damage, weather, map, streaming_chat, laptime_log
 │       └── utils/         # standings, draggable, mock data
 ├── livetiming/            # Full-page live timing
 │   ├── index.html
@@ -131,6 +131,7 @@ LMUBroadcasOverlay/
     ├── fonts/             # Titillium, Roboto, FiraCode Nerd Font
     ├── img/               # Manufacturer logos, weather icons, replay banner
     ├── js/                # websocket, state, registry, draggable
+    │   └── streaming_chat/  # Service connections (twitch.js, future youtube.js/kick.js)
     └── libs/              # jQuery, Chart.js
 ```
 

@@ -1,15 +1,15 @@
-#twitch-chat-panel
+#streaming-chat-panel
 {
-    height: var(--twitch-chat-height, auto);
-    width: var(--twitch-chat-width, 320px);
+    height: var(--streaming-chat-height, auto);
+    width: var(--streaming-chat-width, 320px);
 
-    left: var(--twitch-chat-left);
-    top: var(--twitch-chat-top);
+    left: var(--streaming-chat-left);
+    top: var(--streaming-chat-top);
 
     padding: var(--panel-padding);
 }
 
-#twitch-chat-panel.twitch-chat-transparent
+#streaming-chat-panel.streaming-chat-transparent
 {
     background: transparent;
     border: none;
@@ -18,12 +18,12 @@
     padding: 0;
 }
 
-#twitch-chat-panel.twitch-chat-transparent .pit-stop-header
+#streaming-chat-panel.streaming-chat-transparent .pit-stop-header
 {
     display: none;
 }
 
-#twitch-chat-panel .twitch-chat-messages
+#streaming-chat-panel .streaming-chat-messages
 {
     display: flex;
     flex-direction: column;
@@ -31,9 +31,9 @@
     overflow: hidden;
 }
 
-#twitch-chat-panel .twitch-chat-message
+#streaming-chat-panel .streaming-chat-message
 {
-    font-size: var(--twitch-chat-font-size, 0.9rem);
+    font-size: var(--streaming-chat-font-size, 0.9rem);
     padding: 2px 0;
 
     color: var(--text-primary);
@@ -43,17 +43,17 @@
     overflow-wrap: anywhere;
 }
 
-#twitch-chat-panel .twitch-chat-username
+#streaming-chat-panel .streaming-chat-username
 {
     font-weight: 700;
 }
 
-#twitch-chat-panel .twitch-chat-action
+#streaming-chat-panel .streaming-chat-action
 {
     font-style: italic;
 }
 
-#twitch-chat-panel .twitch-chat-emote
+#streaming-chat-panel .streaming-chat-emote
 {
     height: 1.6em;
     vertical-align: middle;
@@ -61,7 +61,7 @@
     margin: -0.2em 1px;
 }
 
-#twitch-chat-panel .twitch-chat-status
+#streaming-chat-panel .streaming-chat-status
 {
     padding: 2px 0;
 

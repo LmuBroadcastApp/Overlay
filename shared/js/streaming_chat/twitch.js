@@ -1,36 +1,30 @@
 /**
- * @fileoverview Renders a live Twitch chat feed panel.
+ * @fileoverview Twitch streaming chat connection.
  */
 
 /**
- * Connects anonymously to Twitch IRC and renders incoming chat messages.
+ * Owns the network connection to Twitch IRC and emits normalised messages.
  *
- * The channel is received from the overlay settings. Chat is read-only and
- * does not require a Twitch account or OAuth token.
+ * Other services (YouTube, Kick, ...) can add their own connection module next
+ * to this one and expose the same handler-based interface. The connection is
+ * read-only and does not require an account or OAuth token.
  */
-class TwitchChatPanel
+class TwitchChatConnection
 {
     /**
-     * Creates a disconnected Twitch chat panel.
-     * @param {string} selector CSS selector for the panel root element.
-     * @param {StateManager} stateManager Shared state store.
+     * Creates a disconnected Twitch chat connection.
+     * @param {Object} handlers Callbacks for connection events.
+     * @param {function(Object): void} [handlers.onMessage] Receives a normalised chat message.
+     * @param {function(string): void} [handlers.onStatus] Receives connection status text.
+     * @param {function(): void} [handlers.onChannelChanged] Called after the channel actually changes.
      */
-    constructor(selector, stateManager)
+    constructor(handlers = {})
     {
-        this.element = document.querySelector(selector);
-        this.stateManager = stateManager;
-
-        if (!this.element)
-        {
-            console.error(`TwitchChatPanel: Element ${selector} not found`);
-            return;
-        }
-
-        this.messages = this.element.querySelector('.twitch-chat-messages');
-        this.status = this.element.querySelector('.twitch-chat-status');
+        this.onMessage = handlers.onMessage || (() => {});
+        this.onStatus = handlers.onStatus || (() => {});
+        this.onChannelChanged = handlers.onChannelChanged || (() => {});
 
         this.channel = '';
-        this.maxMessages = 10;
 
         this.socket = null;
         this.reconnectTimer = null;
@@ -40,7 +34,7 @@ class TwitchChatPanel
 
     /**
      * Selects the channel to follow, reconnecting only when it changes.
-     * @param {string} channel Channel name; an empty string disconnects the panel.
+     * @param {string} channel Channel name; an empty string disconnects.
      */
     SetChannel(channel)
     {
@@ -54,7 +48,7 @@ class TwitchChatPanel
         this.channel = next;
 
         this._disconnect();
-        this._clearMessages();
+        this.onChannelChanged();
 
         if (this.channel === '')
         {
@@ -84,21 +78,7 @@ class TwitchChatPanel
             this.socket = null;
         }
 
-        this._setStatus('');
-    }
-
-    /**
-     * Removes every rendered chat message.
-     */
-    _clearMessages()
-    {
-        if (this.messages)
-        {
-            while (this.messages.firstChild)
-            {
-                this.messages.removeChild(this.messages.firstChild);
-            }
-        }
+        this.onStatus('');
     }
 
     /**
@@ -108,7 +88,7 @@ class TwitchChatPanel
     {
         const nick = 'justinfan' + Math.floor(Math.random() * 100000);
 
-        this._setStatus('Connecting…');
+        this.onStatus('Connecting…');
 
         const socket = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
         this.socket = socket;
@@ -149,7 +129,7 @@ class TwitchChatPanel
             }
 
             this.socket = null;
-            this._setStatus('Disconnected');
+            this.onStatus('Disconnected');
 
             if (this.shouldReconnect && this.reconnectTimer === null)
             {
@@ -187,7 +167,7 @@ class TwitchChatPanel
         // Joined the channel successfully
         if (rest.includes(' JOIN #'))
         {
-            this._setStatus('');
+            this.onStatus('');
             return;
         }
 
@@ -195,7 +175,7 @@ class TwitchChatPanel
         const notice = rest.match(/^:tmi\.twitch\.tv NOTICE [^ ]+ :(.*)$/);
         if (notice !== null)
         {
-            this._setStatus(notice[1]);
+            this.onStatus(notice[1]);
             return;
         }
 
@@ -206,10 +186,18 @@ class TwitchChatPanel
         }
 
         const username = tags['display-name'] || message[1];
-        const color = tags['color'] || this._colorFor(username);
+        const rawText = message[2];
+        const isAction = rawText.startsWith('\u0001ACTION ');
+        const text = isAction ? rawText.slice(8) : rawText;
 
-        this._setStatus('');
-        this._addMessage(username, color, message[2], tags['emotes'] || '');
+        this.onStatus('');
+        this.onMessage({
+            username: username,
+            color: tags['color'] || this._colorFor(username),
+            text: text,
+            isAction: isAction,
+            emotes: this._parseEmotes(tags['emotes'] || '', text.length)
+        });
     }
 
     /**
@@ -244,80 +232,6 @@ class TwitchChatPanel
         }
 
         return { tags: tags, rest: line.slice(end + 1) };
-    }
-
-    /**
-     * Appends one chat message and trims the list to the message limit.
-     * @param {string} username Display name of the sender.
-     * @param {string} color Name colour supplied by Twitch or derived locally.
-     * @param {string} text Raw message body.
-     * @param {string} emotesTag Raw `emotes` tag value.
-     */
-    _addMessage(username, color, text, emotesTag)
-    {
-        const row = document.createElement('div');
-        row.className = 'twitch-chat-message';
-
-        // Render /me messages without the IRC action control code
-        if (text.startsWith('\u0001ACTION '))
-        {
-            text = text.slice(8);
-            row.classList.add('twitch-chat-action');
-        }
-
-        const name = document.createElement('span');
-        name.className = 'twitch-chat-username';
-        name.textContent = username;
-        name.style.color = color;
-
-        const body = document.createElement('span');
-        body.className = 'twitch-chat-text';
-
-        this._appendMessageText(body, text, emotesTag);
-
-        row.appendChild(name);
-        row.appendChild(document.createTextNode(': '));
-        row.appendChild(body);
-
-        this.messages.appendChild(row);
-
-        while (this.messages.childElementCount > this.maxMessages)
-        {
-            this.messages.removeChild(this.messages.firstChild);
-        }
-    }
-
-    /**
-     * Renders text and its inline emotes as safe DOM nodes.
-     * @param {HTMLElement} target Element receiving the message contents.
-     * @param {string} text Message body.
-     * @param {string} emotesTag Raw `emotes` tag value.
-     */
-    _appendMessageText(target, text, emotesTag)
-    {
-        const emotes = this._parseEmotes(emotesTag, text.length);
-        let cursor = 0;
-
-        for (const emote of emotes)
-        {
-            if (emote.start > cursor)
-            {
-                target.appendChild(document.createTextNode(text.slice(cursor, emote.start)));
-            }
-
-            const image = document.createElement('img');
-            image.className = 'twitch-chat-emote';
-            image.src = `https://static-cdn.jtvnw.net/emoticons/v2/${emote.id}/default/dark/1.0`;
-            image.alt = text.slice(emote.start, emote.end + 1);
-
-            target.appendChild(image);
-            cursor = emote.end + 1;
-        }
-
-        if (cursor < text.length)
-        {
-            target.appendChild(document.createTextNode(text.slice(cursor)));
-        }
     }
 
     /**
@@ -371,7 +285,7 @@ class TwitchChatPanel
     }
 
     /**
-     * Picks a stable fallback colour for users without a Twitch colour.
+     * Picks a stable fallback colour for users without a service colour.
      * @param {string} username Display name of the sender.
      * @returns {string} CSS colour.
      */
@@ -389,26 +303,10 @@ class TwitchChatPanel
     }
 
     /**
-     * Updates the connection status line.
-     * @param {string} text Status text; an empty string hides the line.
-     */
-    _setStatus(text)
-    {
-        if (!this.status)
-        {
-            return;
-        }
-
-        this.status.textContent = text;
-        this.status.style.display = text === '' ? 'none' : '';
-    }
-
-    /**
      * Closes the connection and disables automatic reconnects.
      */
     destroy()
     {
         this._disconnect();
-        this._clearMessages();
     }
 }

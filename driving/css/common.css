@@ -16,13 +16,13 @@
     --laptime-log-left: 1%;                     /** Position from the left of the screen */
     --laptime-log-top: 1%;                      /** Position from the top of the screen */
 
-    --twitch-chat-left: 1%;                     /** Position from the left of the screen */
-    --twitch-chat-top: 40%;                     /** Position from the top of the screen */
+    --streaming-chat-left: 1%;                  /** Position from the left of the screen */
+    --streaming-chat-top: 40%;                  /** Position from the top of the screen */
 
     --pit-stop-estimation-scale: 1;             /** Scale factor of the panel (1 - 5) */
     --weather-forecast-scale: 1;                /** Scale factor of the panel (1 - 5) */
     --damage-scale: 1;                          /** Scale factor of the panel (1 - 5) */
-    --twitch-chat-scale: 1;                     /** Scale factor of the panel (1 - 5) */
+    --streaming-chat-scale: 1;                     /** Scale factor of the panel (1 - 5) */
 
     --telemetry-input-chart-height: 100px;
     --telemetry-input-chart-width: 530px;
@@ -82,10 +82,10 @@
     transform: scale(var(--damage-scale, 1));
 }
 
-#twitch-chat-panel
+#streaming-chat-panel
 {
     transform-origin: top left;
-    transform: scale(var(--twitch-chat-scale, 1));
+    transform: scale(var(--streaming-chat-scale, 1));
 }
 
 /**********************************************************************************************************************/
