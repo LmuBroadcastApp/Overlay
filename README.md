@@ -77,12 +77,17 @@ Panel visibility, positions, colours, fonts, tower columns and animation speeds 
 | **Damage** | Aero, body, suspension and brake damage with severity colouring |
 | **Weather** | Forecast plus grip, rain, temperature and wind |
 | **Track map** | Circuit outline with the player's position and warning zones |
-| **Streaming chat** | Live read-only streaming chat (messages, names and channel emotes) for the configured channel |
+| **Streaming chat** | Live read-only chat from Twitch and YouTube, merged into one feed |
 
 The whole page is hidden while the game is not running in real time (for example during replays). Each panel has its own enable toggle, position and scale, controlled from the app's `Driving style` settings.
 
 ### Streaming chat
-The streaming chat panel is configured from the app's `Driving style` settings: enable the panel and enter the channel name. Twitch is the currently supported service; it connects anonymously to Twitch IRC over WebSocket, so it is read-only and needs no Twitch account or OAuth token. Without a channel the panel stays hidden, and channel changes reconnect the panel live. The service connections live in `shared/js/streaming_chat/` (`twitch.js` today; YouTube, Kick and others can be added beside it), while the panel markup, styling and rendering stay in the driving page.
+The streaming chat panel is configured from the app's `Driving style` settings. Fill any service field to connect it; all configured services run at the same time and their messages are merged into the same panel. The panel stays hidden until at least one service is configured.
+
+- **Twitch** — enter the channel name. It connects anonymously to Twitch IRC over WebSocket, so it is read-only and needs no account or OAuth token.
+- **YouTube** — enter the channel handle and a YouTube Data API v3 key. The connection finds the channel's current live stream and polls its live chat. YouTube quota is consumed quickly because every chat poll costs 5 units; the key is stored in the app config.
+
+The service connections live in `shared/js/streaming_chat/` (`twitch.js`, `youtube.js`, plus the shared `services.js` registry), while the panel markup, styling and rendering stay in the driving page. Adding Kick or another provider means adding a connection module and one registry entry.
 
 > `laptime_log` is present in the markup and script folder but is currently not registered in `driving/js/main.js`, so it is inactive.
 
@@ -131,7 +136,7 @@ LMUBroadcasOverlay/
     ├── fonts/             # Titillium, Roboto, FiraCode Nerd Font
     ├── img/               # Manufacturer logos, weather icons, replay banner
     ├── js/                # websocket, state, registry, draggable
-    │   └── streaming_chat/  # Service connections (twitch.js, future youtube.js/kick.js)
+    │   └── streaming_chat/  # Service connections (twitch.js, youtube.js, services.js)
     └── libs/              # jQuery, Chart.js
 ```
 

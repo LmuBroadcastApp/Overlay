@@ -54,8 +54,10 @@ function UpdateOverlaySettings(settings)
     g_PanelEnabled.trackMap  = settings.driving_track_map?.enabled ?? g_PanelEnabled.trackMap;
 
     const streamingChat = settings.driving_streaming_chat ?? settings.driving_twitch_chat;
-    const streamingChannel = (streamingChat?.channel || '').trim();
-    g_PanelEnabled.streamingChat = streamingChat?.enabled === true && streamingChannel !== '';
+    const hasTwitchChat = ((streamingChat?.twitch ?? streamingChat?.channel) || '').trim() !== '';
+    const hasYouTubeChat = (streamingChat?.youtube || '').trim() !== ''
+        && (streamingChat?.youtube_api_key || '').trim() !== '';
+    g_PanelEnabled.streamingChat = streamingChat?.enabled === true && (hasTwitchChat || hasYouTubeChat);
 
     const root = document.documentElement;
     ApplyPanelVisibility();
@@ -99,12 +101,12 @@ function UpdateOverlaySettings(settings)
         {
             streamingPanelEl.classList.toggle('streaming-chat-transparent', streamingChat.transparent === true);
         }
+    }
 
-        const streamingPanel = panelRegistry.get('StreamingChat');
-        if (streamingPanel)
-        {
-            streamingPanel.SetChannel(g_PanelEnabled.streamingChat ? streamingChannel : '');
-        }
+    const streamingPanel = panelRegistry.get('StreamingChat');
+    if (streamingPanel)
+    {
+        streamingPanel.Configure(g_PanelEnabled.streamingChat ? streamingChat : {});
     }
 
     //

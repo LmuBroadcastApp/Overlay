@@ -2,12 +2,12 @@
  * @fileoverview Renders a live streaming chat feed panel.
  */
 
-    /**
-     * Renders chat messages emitted by a {@link TwitchChatConnection}.
-     *
-     * The channel is received from the overlay settings. Service connections live
-     * in the shared streaming chat modules so other pages and services can reuse them.
-     */
+/**
+ * Renders chat messages from every configured streaming chat service.
+ *
+ * The channel is received from the overlay settings. Service connections live
+ * in the shared streaming chat modules so other pages and services can reuse them.
+ */
 class StreamingChatPanel
 {
     /**
@@ -19,6 +19,7 @@ class StreamingChatPanel
     {
         this.element = document.querySelector(selector);
         this.stateManager = stateManager;
+        this.connections = [];
 
         if (!this.element)
         {
@@ -28,23 +29,29 @@ class StreamingChatPanel
 
         this.messages = this.element.querySelector('.streaming-chat-messages');
         this.status = this.element.querySelector('.streaming-chat-status');
-
         this.maxMessages = 10;
+        this.statuses = {};
 
-        this.connection = new TwitchChatConnection({
-            onMessage: (message) => this._addMessage(message),
-            onStatus: (text) => this._setStatus(text),
-            onChannelChanged: () => this._clearMessages()
-        });
+        this.connections = StreamingChatServices.map((service) => ({
+            service: service,
+            connection: service.create({
+                onMessage: (message) => this._addMessage(message),
+                onStatus: (text) => this._setServiceStatus(service.id, text),
+                onChannelChanged: () => this._clearMessages()
+            })
+        }));
     }
 
     /**
-     * Selects the channel to follow, reconnecting only when it changes.
-     * @param {string} channel Channel name; an empty string disconnects the panel.
+     * Applies the streaming chat settings to every service connection.
+     * @param {Object} settings Streaming chat settings payload.
      */
-    SetChannel(channel)
+    Configure(settings)
     {
-        this.connection.SetChannel(channel);
+        for (const entry of this.connections)
+        {
+            entry.connection.Configure(settings);
+        }
     }
 
     /**
@@ -101,7 +108,7 @@ class StreamingChatPanel
      * Renders text and its inline emotes as safe DOM nodes.
      * @param {HTMLElement} target Element receiving the message contents.
      * @param {string} text Message body.
-     * @param {Array<{id: string, start: number, end: number}>} emotes Ordered emote ranges.
+     * @param {Array<{start: number, end: number, url: string, alt: string}>} emotes Ordered emotes.
      */
     _appendMessageText(target, text, emotes)
     {
@@ -116,8 +123,8 @@ class StreamingChatPanel
 
             const image = document.createElement('img');
             image.className = 'streaming-chat-emote';
-            image.src = `https://static-cdn.jtvnw.net/emoticons/v2/${emote.id}/default/dark/1.0`;
-            image.alt = text.slice(emote.start, emote.end + 1);
+            image.src = emote.url;
+            image.alt = emote.alt;
 
             target.appendChild(image);
             cursor = emote.end + 1;
@@ -130,26 +137,36 @@ class StreamingChatPanel
     }
 
     /**
-     * Updates the connection status line.
-     * @param {string} text Status text; an empty string hides the line.
+     * Stores one service status and renders the combined status line.
+     * @param {string} serviceId Service registry id.
+     * @param {string} text Status text; an empty string clears it.
      */
-    _setStatus(text)
+    _setServiceStatus(serviceId, text)
     {
+        this.statuses[serviceId] = text;
+
         if (!this.status)
         {
             return;
         }
 
-        this.status.textContent = text;
-        this.status.style.display = text === '' ? 'none' : '';
+        const parts = Object.values(this.statuses).filter((value) => value !== '');
+        const combined = parts.join(' · ');
+
+        this.status.textContent = combined;
+        this.status.style.display = combined === '' ? 'none' : '';
     }
 
     /**
-     * Closes the connection and disables automatic reconnects.
+     * Closes every connection and disables automatic reconnects.
      */
     destroy()
     {
-        this.connection.destroy();
+        for (const entry of this.connections)
+        {
+            entry.connection.destroy();
+        }
+
         this._clearMessages();
     }
 }

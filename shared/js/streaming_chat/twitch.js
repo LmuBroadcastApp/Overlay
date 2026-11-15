@@ -33,6 +33,15 @@ class TwitchChatConnection
     }
 
     /**
+     * Applies overlay settings to the Twitch connection.
+     * @param {Object} settings Streaming chat settings payload.
+     */
+    Configure(settings)
+    {
+        this.SetChannel(settings.twitch ?? settings.channel ?? '');
+    }
+
+    /**
      * Selects the channel to follow, reconnecting only when it changes.
      * @param {string} channel Channel name; an empty string disconnects.
      */
@@ -193,10 +202,10 @@ class TwitchChatConnection
         this.onStatus('');
         this.onMessage({
             username: username,
-            color: tags['color'] || this._colorFor(username),
+            color: tags['color'] || StreamingChatColorFor(username),
             text: text,
             isAction: isAction,
-            emotes: this._parseEmotes(tags['emotes'] || '', text.length)
+            emotes: this._parseEmotes(tags['emotes'] || '', text)
         });
     }
 
@@ -235,12 +244,12 @@ class TwitchChatConnection
     }
 
     /**
-     * Parses the `emotes` tag into ordered character ranges.
+     * Parses the `emotes` tag into ordered character ranges and image URLs.
      * @param {string} emotesTag Raw `emotes` tag value.
-     * @param {number} textLength Length of the message body.
-     * @returns {Array<{id: string, start: number, end: number}>} Parsed emote ranges.
+     * @param {string} text Message body.
+     * @returns {Array<{start: number, end: number, url: string, alt: string}>} Parsed emotes.
      */
-    _parseEmotes(emotesTag, textLength)
+    _parseEmotes(emotesTag, text)
     {
         const emotes = [];
 
@@ -270,36 +279,23 @@ class TwitchChatConnection
                 const start = parseInt(range.slice(0, dash), 10);
                 const end = parseInt(range.slice(dash + 1), 10);
 
-                if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || end < start || end >= textLength)
+                if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || end < start || end >= text.length)
                 {
                     continue;
                 }
 
-                emotes.push({ id: id, start: start, end: end });
+                emotes.push({
+                    start: start,
+                    end: end,
+                    url: `https://static-cdn.jtvnw.net/emoticons/v2/${id}/default/dark/1.0`,
+                    alt: text.slice(start, end + 1)
+                });
             }
         }
 
         emotes.sort((a, b) => a.start - b.start);
 
         return emotes;
-    }
-
-    /**
-     * Picks a stable fallback colour for users without a service colour.
-     * @param {string} username Display name of the sender.
-     * @returns {string} CSS colour.
-     */
-    _colorFor(username)
-    {
-        const palette = ['#ff6b6b', '#ffd43b', '#51cf66', '#6ee7ff', '#b197fc', '#ff922b', '#f783ac'];
-        let hash = 0;
-
-        for (let i = 0; i < username.length; i++)
-        {
-            hash = (hash * 31 + username.charCodeAt(i)) >>> 0;
-        }
-
-        return palette[hash % palette.length];
     }
 
     /**
