@@ -12,6 +12,7 @@ const g_PanelEnabled =
     telemetry: true,
     weather: true,
     damage: true,
+    tires: true,
     trackMap: true,
     laptime: false,
     streamingChat: false
@@ -24,13 +25,14 @@ function ApplyPanelVisibility()
 {
     const panels =
     {
+        streamingChat: document.getElementById('streaming-chat-panel'),
         telemetry: document.getElementById('telemetry-input-chart'),
         pitstop: document.getElementById('pit-stop-estimation'),
         trackMap: document.getElementById('track-map-panel'),
         weather: document.getElementById('weather-panel'),
         laptime: document.getElementById('laptime-log'),
         damage: document.getElementById('damage-panel'),
-        streamingChat: document.getElementById('streaming-chat-panel')
+        tires: document.getElementById('tire-panel')
     };
 
     Object.entries(panels).forEach(([key, panel]) =>
@@ -47,11 +49,12 @@ function ApplyPanelVisibility()
 function UpdateOverlaySettings(settings)
 {
     // enable / disable panels based on the persisted settings
-    g_PanelEnabled.pitstop   = settings.driving_pitstop?.enabled   ?? g_PanelEnabled.pitstop;
     g_PanelEnabled.telemetry = settings.driving_telemetry?.enabled ?? g_PanelEnabled.telemetry;
+    g_PanelEnabled.trackMap  = settings.driving_track_map?.enabled ?? g_PanelEnabled.trackMap;
+    g_PanelEnabled.pitstop   = settings.driving_pitstop?.enabled   ?? g_PanelEnabled.pitstop;
     g_PanelEnabled.weather   = settings.driving_weather?.enabled   ?? g_PanelEnabled.weather;
     g_PanelEnabled.damage    = settings.driving_damage?.enabled    ?? g_PanelEnabled.damage;
-    g_PanelEnabled.trackMap  = settings.driving_track_map?.enabled ?? g_PanelEnabled.trackMap;
+    g_PanelEnabled.tires     = settings.driving_tires?.enabled     ?? g_PanelEnabled.tires;
 
     const streamingChat = settings.driving_streaming_chat ?? settings.driving_twitch_chat;
     const hasTwitchChat = ((streamingChat?.twitch ?? streamingChat?.channel) || '').trim() !== '';
@@ -80,6 +83,16 @@ function UpdateOverlaySettings(settings)
     root.style.setProperty('--damage-left', settings.driving_damage.position_left);
     root.style.setProperty('--damage-top', settings.driving_damage.position_top);
     root.style.setProperty('--damage-scale', settings.driving_damage.scale ?? 1);
+
+    // tires panel
+    const tires = settings.driving_tires;
+
+    if (tires)
+    {
+        if (tires.position_left) root.style.setProperty('--tire-panel-left', tires.position_left);
+        if (tires.position_top) root.style.setProperty('--tire-panel-top', tires.position_top);
+        root.style.setProperty('--tire-panel-scale', tires.scale ?? 1);
+    }
 
     // track map panel (scaled through the panel's own this.scale)
     root.style.setProperty('--track-map-left', settings.driving_track_map.position_left);
@@ -181,6 +194,7 @@ panelRegistry.register('WorldMap', WorldMapPanel, '#track-map-panel');
 panelRegistry.register('Weather', WeatherPanel, '#weather-panel');
 //panelRegistry.register('LaptimeLog', LaptimeLog, '#laptime-log');
 panelRegistry.register('Damage', DamagePanel, '#damage-panel');
+panelRegistry.register('Tires', TirePanel, '#tire-panel');
 
 // Make panels draggable
 const draggablePanels = new DraggablePanels(OnPanelMoved);
@@ -227,6 +241,7 @@ window.addEventListener('load', () =>
     draggablePanels.register('#weather-panel', '--weather-forecast-left', '--weather-forecast-top');
     draggablePanels.register('#laptime-log', '--laptime-log-left', '--laptime-log-top');
     draggablePanels.register('#damage-panel', '--damage-left', '--damage-top');
+    draggablePanels.register('#tire-panel', '--tire-panel-left', '--tire-panel-top');
 
     ApplyPanelVisibility();
 

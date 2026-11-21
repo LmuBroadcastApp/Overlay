@@ -75,6 +75,7 @@ Panel visibility, positions, colours, fonts, tower columns and animation speeds 
 | **Input telemetry** | Throttle, brake, steering, speed and gear trace for the player car |
 | **Pit-stop estimation** | Estimated time for driver swap, penalties, damage, tires, fuel and virtual energy, plus the total |
 | **Damage** | Aero, body, suspension and brake damage with severity colouring |
+| **Tires** | Per-wheel brake temperature, carcass temperature and wear text, laid out to sit beside the in-game tire widget |
 | **Weather** | Forecast plus grip, rain, temperature and wind |
 | **Track map** | Circuit outline with the player's position and warning zones |
 | **Streaming chat** | Live read-only chat from Twitch and YouTube, merged into one feed |
@@ -123,7 +124,7 @@ LMUBroadcasOverlay/
 │   ├── css/
 │   └── js/
 │       ├── main.js
-│       ├── panels/        # telemetry, pit_stop_estimation, damage, weather, map, streaming_chat, laptime_log
+│       ├── panels/        # telemetry, pit_stop_estimation, damage, tires, weather, map, streaming_chat, laptime_log
 │       └── utils/         # standings, draggable, mock data
 ├── livetiming/            # Full-page live timing
 │   ├── index.html

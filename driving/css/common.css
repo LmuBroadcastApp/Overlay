@@ -13,6 +13,9 @@
     --damage-left: 1%;                          /** Position from the left of the screen */
     --damage-top: 1%;                           /** Position from the top of the screen */
 
+    --tire-panel-left: 65%;                     /** Position from the left of the screen */
+    --tire-panel-top: 72%;                      /** Position from the top of the screen */
+
     --laptime-log-left: 1%;                     /** Position from the left of the screen */
     --laptime-log-top: 1%;                      /** Position from the top of the screen */
 
@@ -22,6 +25,7 @@
     --pit-stop-estimation-scale: 1;             /** Scale factor of the panel (1 - 5) */
     --weather-forecast-scale: 1;                /** Scale factor of the panel (1 - 5) */
     --damage-scale: 1;                          /** Scale factor of the panel (1 - 5) */
+    --tire-panel-scale: 1;                      /** Scale factor of the panel (1 - 5) */
     --streaming-chat-scale: 1;                     /** Scale factor of the panel (1 - 5) */
 
     --telemetry-input-chart-height: 100px;

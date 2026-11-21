@@ -67,6 +67,7 @@
             damage: cfg.damage || 0,
             damage_aero: cfg.damage_aero || 0,
             damage_suspension: cfg.damage_suspension || 0,
+            damage_brakes: cfg.damage_brakes || 0,
             world_pos: cfg.world_pos || trackPoint(cfg.spline || 0.0),
             spline: cfg.spline || 0.0,
             pit_stops: cfg.pit_stops || 0,
@@ -168,7 +169,8 @@
             driving_telemetry:      { enabled: true, position_left: '2%',  position_top: '2%',  scale: 1 },
             driving_weather:        { enabled: true, position_left: '45%', position_top: '2%',  scale: 1 },
             driving_pitstop:        { enabled: true, position_left: '2%',  position_top: '22%', scale: 1 },
-            driving_damage:         { enabled: true, position_left: '2%',  position_top: '55%', scale: 1 }
+            driving_damage:         { enabled: true, position_left: '2%',  position_top: '55%', scale: 1 },
+            driving_tires:          { enabled: true, position_left: '65%', position_top: '72%', scale: 1 }
         };
         UpdateOverlaySettings(settings);
         stateManager.setState('overlay_settings', settings);
@@ -307,6 +309,19 @@
                 const throttle = Math.min(1, Math.max(0, corner * 1.4));
                 const brake = Math.min(1, Math.max(0, -corner * 1.6));
                 const speed = Math.max(60, 175 + corner * 85);
+                const wear = Math.min(1, (car.laps + car.spline) * 0.008);
+                const tires = [];
+
+                for (let i = 0; i < 4; i++)
+                {
+                    const front = i < 2;
+
+                    tires.push({
+                        brake_temp: 180 + brake * (front ? 520 : 400) + (i % 2) * 12,
+                        carcass_temperature: 68 + throttle * 22 + (front ? 6 : 0),
+                        wear: wear
+                    });
+                }
 
                 car.telemetry =
                 {
@@ -316,7 +331,8 @@
                     speed: speed,
                     gear: Math.max(2, Math.min(7, Math.floor(speed / 40))),
                     rpm: 4800 + ((speed % 40) / 40) * 4000,
-                    max_rpm: 9000
+                    max_rpm: 9000,
+                    tires: tires
                 };
             }
 

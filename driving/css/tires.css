@@ -1,0 +1,82 @@
+#tire-panel
+{
+    position: absolute;
+
+    left: var(--tire-panel-left);
+    top: var(--tire-panel-top);
+
+    color: var(--text-secondary);
+
+    transform-origin: top left;
+    transform: scale(var(--tire-panel-scale, 1));
+}
+
+/** Two columns of readouts, with the middle column kept free for the in-game car and tires. */
+.tire-widget
+{
+    display: grid;
+
+    grid-template-columns: 86px 96px 86px;
+    grid-template-rows: 54px 54px;
+
+    align-items: center;
+    gap: 8px 10px;
+}
+
+.tire-readout
+{
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.tire-readout-fl { grid-column: 1; grid-row: 1; }
+.tire-readout-fr { grid-column: 3; grid-row: 1; }
+.tire-readout-rl { grid-column: 1; grid-row: 2; }
+.tire-readout-rr { grid-column: 3; grid-row: 2; }
+
+.tire-row
+{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+/** Right-side readouts mirror their rows so the value stays on the inner side, toward the wheel. */
+.tire-readout-fr .tire-row,
+.tire-readout-rr .tire-row
+{
+    flex-direction: row-reverse;
+}
+
+.tire-label
+{
+    color: var(--text-muted);
+
+    font-size: 0.58em;
+    font-weight: 600;
+
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.tire-value
+{
+    color: var(--text-primary);
+
+    font-size: 0.78em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    text-align: right;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.tire-readout-fr .tire-value,
+.tire-readout-rr .tire-value
+{
+    text-align: left;
+}
