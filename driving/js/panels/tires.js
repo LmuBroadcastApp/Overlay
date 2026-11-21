@@ -128,7 +128,7 @@ class TirePanel
 
             const brakeColor = this._hasTemperature(brake) ? this._color(this._temperatureHue(brake, 100, 800)) : '';
             const carcassColor = this._hasTemperature(carcass) ? this._color(this._temperatureHue(carcass, 50, 140)) : '';
-            const wearColor = Number.isFinite(wear) ? this._color(140 * (1 - Math.min(1, Math.max(0, wear)))) : '';
+            const wearColor = Number.isFinite(wear) ? this._color(140 * Math.min(1, Math.max(0, wear))) : '';
 
             const signature = `${brakeText}|${carcassText}|${wearText}|${brakeColor}|${carcassColor}|${wearColor}`;
 

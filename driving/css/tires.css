@@ -1,14 +1,13 @@
 #tire-panel
 {
     position: absolute;
+    color: var(--text-secondary);
 
     left: var(--tire-panel-left);
     top: var(--tire-panel-top);
 
-    color: var(--text-secondary);
-
-    transform-origin: top left;
     transform: scale(var(--tire-panel-scale, 1));
+    transform-origin: top left;
 }
 
 /** Two columns of readouts, with the middle column kept free for the in-game car and tires. */
@@ -16,7 +15,7 @@
 {
     display: grid;
 
-    grid-template-columns: 86px 96px 86px;
+    grid-template-columns: 46px 76px 46px;
     grid-template-rows: 54px 54px;
 
     align-items: center;
@@ -38,7 +37,7 @@
 .tire-row
 {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 6px;
 }
@@ -52,13 +51,14 @@
 
 .tire-label
 {
-    color: var(--text-muted);
+    color: var(--text-secondary);
 
-    font-size: 0.58em;
-    font-weight: 600;
+    font-family: 'FiraCode Nerd Font', sans-serif;
+    font-size: 1em;
+    font-weight: 400;
 
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    min-width: 15px;
+    text-align: center;
 
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
