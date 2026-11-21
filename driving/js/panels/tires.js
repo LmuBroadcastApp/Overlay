@@ -124,7 +124,7 @@ class TirePanel
 
             const brakeText = this._formatTemperature(brake);
             const carcassText = this._formatTemperature(carcass);
-            const wearText = Number.isFinite(wear) ? `${Math.round(wear * 100)}%` : '-';
+            const wearText = Number.isFinite(wear) ? `${Math.round((1 - Math.min(1, Math.max(0, wear))) * 100)}%` : '-';
 
             const brakeColor = this._hasTemperature(brake) ? this._color(this._temperatureHue(brake, 100, 800)) : '';
             const carcassColor = this._hasTemperature(carcass) ? this._color(this._temperatureHue(carcass, 50, 140)) : '';

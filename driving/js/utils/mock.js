@@ -309,7 +309,7 @@
                 const throttle = Math.min(1, Math.max(0, corner * 1.4));
                 const brake = Math.min(1, Math.max(0, -corner * 1.6));
                 const speed = Math.max(60, 175 + corner * 85);
-                const wear = Math.min(1, (car.laps + car.spline) * 0.008);
+                const wear = Math.max(0, 1 - (car.laps + car.spline) * 0.008);
                 const tires = [];
 
                 for (let i = 0; i < 4; i++)
