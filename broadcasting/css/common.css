@@ -254,6 +254,55 @@ body
 
 /**********************************************************************************************************************/
 
+/*
+ * Publicity banner shared by the fullscreen starting grid and classification overlays. It sits
+ * flush with the bottom edge and only takes space while a panel carries the has-publicity class,
+ * which the overlay controls add when a publicity text is set. The panels read the same
+ * --publicity-height token to lift their own content above the banner.
+ */
+.has-publicity
+{
+    --publicity-height: 2.5rem;
+}
+
+.publicity-banner
+{
+    display: none;
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+
+    height: var(--publicity-height, 0px);
+    padding: 0 2rem;
+
+    background: linear-gradient(to right, transparent, var(--surface-color-strong) 12%, var(--surface-color-strong) 88%, transparent);
+    border-top: 1px solid var(--surface-divider);
+
+    color: var(--text-color-primary);
+    font-size: .7em;
+    font-weight: 700;
+    letter-spacing: .18em;
+    line-height: calc(var(--publicity-height, 0px) - 1px);
+    text-align: center;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.has-publicity > .publicity-banner
+{
+    display: block;
+}
+
+/**********************************************************************************************************************/
+
 .penalty-style
 {
     background-color: var(--penalty-color);

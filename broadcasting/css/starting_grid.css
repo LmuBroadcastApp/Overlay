@@ -68,7 +68,7 @@
     top: var(--starting-grid-header-top);
     left: calc(var(--starting-grid-header-top) + var(--starting-grid-header-width) + var(--starting-grid-header-gap));
     right: 0;
-    bottom: calc(var(--starting-grid-pager-bottom) + var(--starting-grid-pager-height));
+    bottom: calc(var(--starting-grid-pager-bottom) + var(--starting-grid-pager-height) + var(--publicity-height, 0px));
 
     overflow: hidden;
 }
@@ -82,7 +82,7 @@
     position: absolute;
     top: var(--starting-grid-header-top);
     left: var(--starting-grid-header-top);
-    bottom: calc(var(--starting-grid-pager-bottom) + var(--starting-grid-pager-height));
+    bottom: calc(var(--starting-grid-pager-bottom) + var(--starting-grid-pager-height) + var(--publicity-height, 0px));
     width: var(--starting-grid-header-width);
 
     z-index: 1;
@@ -253,7 +253,7 @@
     position: absolute;
     left: calc(var(--starting-grid-header-top) + var(--starting-grid-header-width) + var(--starting-grid-header-gap));
     right: 0;
-    bottom: var(--starting-grid-pager-bottom);
+    bottom: calc(var(--starting-grid-pager-bottom) + var(--publicity-height, 0px));
 
     display: flex;
     align-items: center;

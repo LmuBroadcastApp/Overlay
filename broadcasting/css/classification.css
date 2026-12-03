@@ -194,7 +194,7 @@
     top: var(--classification-header-height);
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--publicity-height, 0px);
 
     padding: 1rem;
 
