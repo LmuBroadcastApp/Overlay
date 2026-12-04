@@ -107,6 +107,7 @@
     --weather-panel-position-top: 1.0rem;                                               /** Position from the top of the screen */
     --weather-panel-img-width: 24px;                                                    /** Width of each item (icon, time, temperature) */
     --weather-panel-font-size: 1em;                                                     /** General font size of the panel */
+    --weather-panel-accent-color: var(--progress-bar-color);                            /** Forecast accent, shared with the rain-chance progress bar */
 
     /** Map panel */
     --map-panel-position-right: 1rem;                                                   /** Position from the right of the screen */
