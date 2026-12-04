@@ -44,16 +44,24 @@
     width: 20%;
 
     font-size: calc(var(--driver-panel-font-size) + 0.5rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+
     color: var(--text-color-dark);
 
     text-align: center;
-    font-weight: bold;
+    font-variant-numeric: tabular-nums;
 }
 
 #driver-panel .driver-panel-pos-diff
 {
-    opacity: 0.85;
-    width: 20%;
+    width: 16%;
+
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+
+    color: var(--text-color-secondary);
 
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -61,10 +69,14 @@
 
 #driver-panel .driver-panel-name
 {
-    width: 40%;
+    width: 44%;
 
-    font-weight: bold;
+    font-size: .9em;
+    font-weight: 700;
+    letter-spacing: .05em;
+
     text-align: center;
+    text-transform: uppercase;
 
     padding-right: var(--cell-padding-x);
     padding-left: var(--cell-padding-x);
@@ -74,7 +86,12 @@
 {
     width: 60%;
 
+    font-size: .82em;
     font-weight: 400;
+    letter-spacing: .04em;
+
+    color: var(--text-color-secondary);
+
     text-align: center;
 
     padding-right: var(--cell-padding-x);
@@ -89,6 +106,9 @@
     background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, transparent 60%);
 
     font-size: calc(var(--driver-panel-font-size) + 0.5rem);
+    font-weight: 800;
+    letter-spacing: .01em;
+
     color: var(--text-color-primary);
 
     text-align: center;
@@ -108,8 +128,11 @@
 
 #driver-panel .vehicle-class-name
 {
-    font-size: 0.85rem;
-    opacity: 0.7;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+
+    opacity: .85;
 
     text-transform: uppercase;
     line-height: 1.3;
@@ -117,7 +140,12 @@
 
 #driver-panel .vehicle-class-ve
 {
-    margin-left: 5px;
+    margin-left: 6px;
+
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
 }
@@ -135,19 +163,22 @@
 
 #driver-panel .lap-label
 {
-    opacity: 0.5;
-    margin-right: 3px;
-    font-size: 0.85rem;
+    opacity: .5;
+    margin-right: 4px;
+
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
 }
 
 #driver-panel .driver-panel-last-lap
 {
-    font-weight: bold;
+    font-weight: 700;
 }
 
 #driver-panel .driver-panel-best-lap
 {
-    font-weight: bold;
+    font-weight: 700;
     color: var(--best-lap-color);
 }
 
