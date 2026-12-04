@@ -194,9 +194,9 @@
     --classification-font-size: 1.5em;                                                  /** General font size of the panel */
     --classification-scrim-color: rgba(0, 0, 0, 0.20);                                  /** Flat wash over the whole window, the same scrim the starting grid uses */
     --classification-header-height: 5rem;                                               /** Height of the title bar at the top */
-    --classification-header-bg: var(--surface-color-strong);                            /** Background of the title bar */
+    --classification-header-bg: linear-gradient(90deg, rgba(16, 19, 26, 0.95) 0%, rgba(16, 19, 26, 0.80) 60%, rgba(16, 19, 26, 0.35) 100%);  /** Gradient behind the title bar */
     --classification-panel-bg: var(--surface-color);                                    /** Background of each class column */
-    --classification-cell-bg: var(--surface-color-alt);                                 /** Position chip background */
+    --classification-cell-bg: rgba(255, 255, 255, 0.07);                                /** Movement and gap chip background */
     --classification-gain-color: var(--timing-green);                                   /** Position gained since the previous update */
     --classification-lost-color: var(--penalty-color);                                  /** Position lost since the previous update */
 }

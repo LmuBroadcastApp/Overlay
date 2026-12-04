@@ -25,6 +25,7 @@ class ClassificationPanel
             return;
         }
 
+        this.header = this.element.querySelector('#classification-header');
         this.body = this.element.querySelector('#classification-body');
         this.sessionLabel = this.element.querySelector('.classification-session');
         this.trackLabel = this.element.querySelector('.classification-track');
@@ -134,6 +135,37 @@ class ClassificationPanel
     }
 
     /**
+     * Returns the CSS class carrying the field leader's colour, which tints the title bar.
+     * The lowest overall position leads the field, so the bar agrees with the first class column.
+     * @returns {string} Vehicle class CSS class.
+     */
+    _getFieldClass()
+    {
+        let leader = null;
+
+        for (const vehicle of this.standings || [])
+        {
+            if (leader === null || vehicle.race_position < leader.race_position)
+            {
+                leader = vehicle;
+            }
+        }
+
+        return CSSClassFromVehicleClass(leader?.vehicle_class);
+    }
+
+    /**
+     * Keeps the title bar's class in sync with the field leader, so its accent follows the class.
+     */
+    _syncHeaderClass()
+    {
+        if (!this.header) return;
+
+        const fieldClass = this._getFieldClass();
+        if (this.header.className !== fieldClass) this.header.className = fieldClass;
+    }
+
+    /**
      * Formats the remaining session time as HH:MM:SS.
      * @returns {string} Clock text, empty without a session.
      */
@@ -165,6 +197,8 @@ class ClassificationPanel
     _renderHeader()
     {
         this.headerDirty = false;
+
+        this._syncHeaderClass();
 
         this.trackLabel.textContent = this.session?.trackName ?? '';
         this.sessionLabel.textContent = this.session?.name ?? '';
@@ -323,6 +357,8 @@ class ClassificationPanel
      */
     _buildTree()
     {
+        this._syncHeaderClass();
+
         let isRace = (this.session?.name ?? '').toLowerCase().includes('race');
         let groups = GetByClasses(this.standings);
         let sections = '';
@@ -333,12 +369,27 @@ class ClassificationPanel
         }
 
         this.countLabel.textContent = `${this.standings.length} ${this.standings.length === 1 ? 'entry' : 'entries'}`;
+        let columns = Math.max(1, groups.size);
         let rowCount = Math.max(1, ...[...groups.values()].map(v => v.length));
+
+        /*
+         * The table columns carry fixed em widths, so the panel scale has to follow both the class
+         * count and the viewport. Without it the gap and lap columns run off a narrow card when a
+         * fourth class is present at 1080p or any field is shown at 720p.
+         */
+        let narrow = window.innerWidth <= 1600;
+        let many = columns >= 4;
+        let scale = many ? (narrow ? 0.85 : 1.15) : (narrow ? 1.1 : 1.5);
+        this.element.style.setProperty('--classification-font-size', `${scale}em`);
+
+        let gridClass = 'classification-grid';
+        if (rowCount > 14) gridClass += ' dense';
+        if (many && narrow) gridClass += ' tight';
 
         return this.vdom.h('div',
         {
-            className: rowCount > 14 ? 'classification-grid dense' : 'classification-grid',
-            style: `--classification-columns: ${Math.max(1, groups.size)}; --classification-rows: ${rowCount}`,
+            className: gridClass,
+            style: `--classification-columns: ${columns}; --classification-rows: ${rowCount}`,
             htmlContent: sections
         });
     }

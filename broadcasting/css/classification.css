@@ -47,6 +47,9 @@
     left: 0;
     right: 0;
 
+    isolation: isolate;
+    overflow: hidden;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -55,9 +58,45 @@
     height: var(--classification-header-height);
     padding: 0 1.5rem;
 
-    background: linear-gradient(90deg, rgba(16, 19, 26, 0.95) 0%, rgba(16, 19, 26, 0.80) 60%, rgba(16, 19, 26, 0.35) 100%);
-    border-bottom: 2px solid var(--progress-bar-color);
+    background: var(--classification-header-bg);
+    border-bottom: 2px solid var(--class-color, var(--starting-grid-accent-color));
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * Field-class wash over the title bar, the same recipe the starting grid header and its class
+ * labels use. It paints above the bar fill but below the content, and the class colour itself
+ * arrives from the leader's class on the header element.
+ */
+#classification-header::before
+{
+    content: '';
+    position: absolute;
+    inset: 0;
+
+    z-index: -1;
+    opacity: .4;
+    pointer-events: none;
+
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%);
+}
+
+/* Class-coloured accent along the top edge, matching the topline on each grid card. */
+#classification-header::after
+{
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: var(--starting-grid-topline-width);
+    z-index: 1;
+    pointer-events: none;
+
+    background: var(--class-color, var(--starting-grid-accent-color));
 }
 
 #classification-header .classification-heading
@@ -69,7 +108,7 @@
     min-width: 0;
     padding-left: .9rem;
 
-    border-left: 4px solid var(--progress-bar-color);
+    border-left: 4px solid var(--class-color, var(--starting-grid-accent-color));
 }
 
 #classification-header .classification-eyebrow
@@ -119,6 +158,19 @@
     text-overflow: ellipsis;
 }
 
+/* Short class-coloured rule closing the headline, the way the grid header closes its circuit. */
+#classification-header .classification-title::after
+{
+    content: '';
+
+    display: block;
+    width: 44px;
+    height: var(--starting-grid-topline-width);
+    margin-top: 6px;
+
+    background: var(--class-color, var(--starting-grid-accent-color));
+}
+
 #classification-header .classification-session-info
 {
     display: flex;
@@ -136,8 +188,9 @@
 {
     padding: .3rem .8rem;
 
-    background: var(--progress-bar-color);
+    background: var(--class-color, var(--starting-grid-accent-color));
     color: var(--text-color-primary);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 
     font-weight: 800;
     letter-spacing: .14em;
@@ -213,6 +266,21 @@
 }
 
 /*
+ * Four or more classes on a narrow viewport: the manufacturer logos are the first thing to go so
+ * the gap and lap columns still fit without shrinking the text to an unreadable size.
+ */
+#classification-panel .classification-grid.tight .classification-table th:nth-child(2),
+#classification-panel .classification-grid.tight .classification-table td:nth-child(2)
+{
+    display: none;
+}
+
+#classification-panel .classification-grid.tight .classification-gap
+{
+    min-width: 4em;
+}
+
+/*
  * One class card. The class colour class supplied by CSSClassFromVehicleClass sets --class-color,
  * which the banner, the row stripes and the position blocks draw with. The id selector keeps the
  * surface fill in charge of the background rather than the shared class colour rule.
@@ -228,6 +296,8 @@
 
     background: var(--classification-panel-bg);
     border: 1px solid var(--surface-border);
+    /* Class-coloured topline across the card, the same edge every starting grid card carries. */
+    border-top: var(--starting-grid-topline-width) solid var(--class-color, var(--starting-grid-accent-color));
     box-shadow: var(--surface-shadow);
 }
 
@@ -235,6 +305,10 @@
 
 #classification-panel .classification-class-head
 {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
     display: flex;
     align-items: stretch;
     justify-content: space-between;
@@ -246,7 +320,29 @@
     border-bottom: 1px solid var(--surface-divider);
 }
 
-/* Angled banner: the class colour block ends in a diagonal cut. */
+/*
+ * Gradient wash that lifts the class colour into the head fill without hurting legibility. It
+ * paints above the fill but below the banner and the fastest-lap readout.
+ */
+#classification-panel .classification-class-head::before
+{
+    content: '';
+    position: absolute;
+    inset: 0;
+
+    z-index: -1;
+    opacity: .4;
+    pointer-events: none;
+
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%);
+}
+
+/*
+ * Angled banner: the class colour block ends in a diagonal cut. It uses the same gradient recipe
+ * as the starting grid class labels, so the far end settles into the neutral dark.
+ */
 #classification-panel .classification-class-title
 {
     display: flex;
@@ -256,7 +352,10 @@
     min-width: 0;
     padding: .6rem 2.2rem .6rem 1rem;
 
-    background: var(--class-color, var(--starting-grid-accent-color));
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%),
+        var(--starting-grid-card-color);
     clip-path: polygon(0 0, 100% 0, calc(100% - 1.1rem) 100%, 0 100%);
 }
 
@@ -348,7 +447,7 @@
 
 #classification-panel .classification-table th:nth-child(1)
 {
-    padding-left: 1rem;
+    padding-left: .8rem;
     text-align: left;
 }
 
@@ -365,13 +464,13 @@
 
 #classification-panel .classification-table th:nth-child(4)
 {
-    width: 3.2em;
+    width: 2.8em;
 }
 
 #classification-panel .classification-table th:last-child
 {
-    width: 6.5em;
-    padding-right: 1rem;
+    width: 5.6em;
+    padding-right: .8rem;
 }
 
 /**********************************************************************************************************************/
@@ -401,7 +500,7 @@
 
 #classification-panel .classification-table tbody tr:nth-child(even)
 {
-    background: rgba(255, 255, 255, 0.035);
+    background: var(--surface-color-alt);
 }
 
 /* Drawn on the first cell: row borders are unreliable with border-collapse and dropped on the last row. */
@@ -412,7 +511,7 @@
 
 #classification-panel .classification-table td:nth-child(1)
 {
-    padding-left: 1rem;
+    padding-left: .8rem;
     text-align: left;
 }
 
@@ -431,12 +530,12 @@
 
 #classification-panel .classification-table td:last-child
 {
-    padding-right: 1rem;
+    padding-right: .8rem;
 }
 
 /**********************************************************************************************************************/
 
-/* Slanted position block filled with the class colour. */
+/* Slanted position block: a light sheen over the class colour so it reads as a raised chip. */
 #classification-panel .classification-position
 {
     display: inline-grid;
@@ -446,7 +545,9 @@
     height: 1.9em;
     padding: 0 .35em;
 
-    background: var(--class-color, var(--starting-grid-accent-color));
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.24) 0%, transparent 60%),
+        var(--class-color, var(--starting-grid-accent-color));
     clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%);
 
     font-size: .9em;
@@ -460,7 +561,7 @@
     padding: .1em .4em;
 
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--classification-cell-bg);
 
     font-size: .65em;
     font-weight: 700;
@@ -521,14 +622,14 @@
     font-weight: 600;
 }
 
-/* Gap pill: neutral for the field, class colour for the leader. */
+/* Gap pill: neutral for the field, class colour with a sheen for the leader. */
 #classification-panel .classification-gap
 {
     display: inline-block;
-    min-width: 4.8em;
-    padding: .15em .6em;
+    min-width: 4.4em;
+    padding: .15em .5em;
 
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--classification-cell-bg);
     clip-path: polygon(.35em 0, 100% 0, calc(100% - .35em) 100%, 0 100%);
 
     font-size: .9em;
@@ -538,8 +639,22 @@
 
 #classification-panel .classification-table tbody tr:first-child .classification-gap
 {
-    background: var(--class-color, var(--starting-grid-accent-color));
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
+        var(--class-color, var(--starting-grid-accent-color));
     font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Class leader: a thicker class rail and a class-coloured bottom edge under the row. */
+#classification-panel .classification-table tbody tr:first-child td
+{
+    border-bottom-color: var(--class-color, var(--starting-grid-accent-color));
+}
+
+#classification-panel .classification-table tbody tr:first-child td:first-child
+{
+    box-shadow: inset 6px 0 0 var(--class-color, var(--starting-grid-accent-color));
 }
 
 /**********************************************************************************************************************/
@@ -576,8 +691,9 @@
     content: 'FL';
 
     margin-left: .6em;
-    padding: .05em .4em;
+    padding: .05em .5em;
 
+    border-radius: 999px;
     background: var(--timing-purple);
     color: var(--text-color-dark);
 
@@ -637,10 +753,29 @@
     line-height: 1.1;
 }
 
+/* Large classes: the banner sheds its car count and tightens its diagonal cut. */
 #classification-panel .classification-grid.dense .classification-class-title
 {
-    padding-top: .35rem;
-    padding-bottom: .35rem;
+    padding: .3rem 1.6rem .3rem .7rem;
+
+    clip-path: polygon(0 0, 100% 0, calc(100% - .8rem) 100%, 0 100%);
+}
+
+#classification-panel .classification-grid.dense .classification-class-sub
+{
+    display: none;
+}
+
+#classification-panel .classification-grid.dense .classification-class-name
+{
+    font-size: 1em;
+}
+
+#classification-panel .classification-grid.dense .classification-class-fl
+{
+    padding-right: .7rem;
+
+    font-size: .6em;
 }
 
 #classification-panel .classification-grid.dense .classification-movement
@@ -682,6 +817,15 @@
 {
     padding-top: .05em;
     padding-bottom: .05em;
+}
+
+/* Narrow viewports: scale the panel down so the fixed gap and lap columns still fit. */
+@media (max-width: 1600px)
+{
+    #classification-panel
+    {
+        --classification-font-size: 1.1em;
+    }
 }
 
 #classification-panel .classification-empty
