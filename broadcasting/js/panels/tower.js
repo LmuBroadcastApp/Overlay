@@ -264,11 +264,19 @@ class TowerPanel
             };
         }
 
+        if (vehicle.focus)
+        {
+            return {
+                style: { backgroundColor: 'var(--class-color, var(--starting-grid-accent-color))' },
+                icon: this.vdom.h('span', { className: 'icon-container focus-camera' }, '󰻿')
+            };
+        }
+
         if (vehicle.slot_id === bestLap.id)
         {
             return {
-                style: { backgroundColor: '#0076D7' },
-                icon: this.vdom.h('span', { className: 'icon-container' }, '\u{F051B}')
+                style: { backgroundColor: 'var(--timing-purple)' },
+                icon: this.vdom.h('span', { className: 'icon-container', style: { color: 'var(--text-color-dark)' } }, '\u{F051B}')
             };
         }
 
@@ -401,7 +409,8 @@ class TowerPanel
             this.vdom.h('td', { className: 'vehicle-logo standings-primary-color' },
                 this.vdom.h('img', { height: '23px', alt: '', src: `../shared/img/brandlogo/${manufacturer}.png` })),
             this.vdom.h('td', { className: 'vehicle-number standings-primary-color' }, '#' + vehicle.vehicle_number),
-            this.vdom.h('td', { className: `vehicle-gap standings-secondary-color ${gap_color}` }, gap),
+            this.vdom.h('td', { className: `vehicle-gap standings-secondary-color ${gap_color}` },
+                this.vdom.h('span', { className: 'gap-chip' }, gap)),
             ...extraCells
         ];
 
@@ -448,9 +457,10 @@ class TowerPanel
             }
         }
 
-        return this.vdom.h('table', null,
-            this.vdom.h('thead', null, this.vdom.h('tr', null, headerCells)),
-            this.vdom.h('tbody', null, rows));
+        return this.vdom.h('div', { className: `tower-class ${CSSClassFromVehicleClass(c)}` },
+            this.vdom.h('table', null,
+                this.vdom.h('thead', null, this.vdom.h('tr', null, headerCells)),
+                this.vdom.h('tbody', null, rows)));
     }
 
     /**
@@ -469,11 +479,11 @@ class TowerPanel
         let headerCells = [
             this.vdom.h('th', null),
             this.vdom.h('th',
-                { className: CSSClassFromVehicleClass(c), colspan: '4' },
-                this.vdom.h('div', { style: { display: 'flex', justifyContent: 'space-between' } },
-                    this.vdom.h('span', { style: { margin: '0 5px auto' } }, '\u{F0D93}\u00A0\u00A0' + v.length),
-                    this.vdom.h('span', { style: { margin: '0 auto' } }, c),
-                    this.vdom.h('span', { style: { marginRight: '5px' } }, num_laps))),
+                { className: 'tower-class-header ' + CSSClassFromVehicleClass(c), colspan: '4' },
+                this.vdom.h('div', { className: 'tower-class-head' },
+                    this.vdom.h('span', { className: 'tower-class-count' }, '\u{F0D93}\u00A0' + v.length),
+                    this.vdom.h('span', { className: 'tower-class-name' }, c),
+                    this.vdom.h('span', { className: 'tower-class-laps' }, num_laps))),
             this.vdom.h('th', { className: 'standings-secondary-color' }, gap_txt)
         ];
 
@@ -615,13 +625,13 @@ class TowerPanel
     }
 
     /**
-     * Returns the CSS class for a row, including focused-car highlighting.
+     * Returns the CSS class for a row.
      * @param {Object} vehicle Vehicle data.
      * @returns {string} Row CSS class name.
      */
     _getRowClass(vehicle)
     {
-        return "vehicle-" + vehicle.slot_id + (vehicle.focus ? " color-selected" : "");
+        return "vehicle-" + vehicle.slot_id;
     }
 
     /**

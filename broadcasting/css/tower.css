@@ -16,7 +16,75 @@
 {
     border-collapse: separate;
     margin-bottom: 0.6rem;
-    border-spacing: 0;
+    border-spacing: 0 1px;
+}
+
+/*
+ * One class table is wrapped in a block that carries the class colour class, so the rows can read
+ * --class-color for their rail, leader edge and focus tint. The shared class rule must not fill
+ * the wrapper, so its fill is neutralised here.
+ */
+#tower-panel .tower-class
+{
+    background-color: transparent;
+}
+
+/**********************************************************************************************************************/
+
+/* Class header: the same gradient recipe as the starting grid and classification class banners. */
+#tower-panel .tower-class-header
+{
+    padding: 2px 6px;
+
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%),
+        var(--starting-grid-card-color);
+    border-top: var(--starting-grid-topline-width) solid var(--class-color, var(--starting-grid-accent-color));
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+#tower-panel .tower-class-head
+{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5em;
+}
+
+#tower-panel .tower-class-name
+{
+    flex: 1;
+
+    font-size: .85em;
+    letter-spacing: .14em;
+    text-align: center;
+
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+#tower-panel .tower-class-count
+{
+    font-size: .85em;
+    font-weight: 700;
+    letter-spacing: .06em;
+
+    white-space: nowrap;
+}
+
+#tower-panel .tower-class-laps
+{
+    padding: .12em .5em;
+
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+
+    font-size: .85em;
+    font-weight: 700;
+    letter-spacing: .06em;
+
+    white-space: nowrap;
 }
 
 #tower-panel .standings-primary-color
@@ -39,9 +107,12 @@
     color: var(--standings-panel-gap-less-2-color);
 }
 
-#tower-panel .color-selected
+/* The camera car fills the first column with the class colour and shows a camera glyph. */
+#tower-panel .focus-camera
 {
-    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.0));
+    color: var(--text-color-primary);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    vertical-align: middle;
 }
 
 #tower-panel .gain-position
@@ -54,35 +125,36 @@
     color: var(--standings-panel-lost-position-color);
 }
 
-#tower-panel .penalty-style
+#tower-panel .penalty-style,
+#tower-panel .vehicle-in-pits
 {
-    background-color: var(--penalty-color);
-    color: var(--text-color-secondary);
+    padding: 0 6px;
+
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 
     font-size: calc(var(--standings-panel-font-size) * 0.90);
     font-weight: var(--standings-panel-font-weight);
 
     margin-left: 3px;
-    padding: 0 4px;
 
     text-align: center;
     min-width: 30px;
+}
+
+#tower-panel .penalty-style
+{
+    background-color: var(--penalty-color);
+    color: var(--text-color-secondary);
 }
 
 #tower-panel .vehicle-in-pits
 {
     background-color: var(--pit-color);
     color: var(--text-color-dark);
-
-    font-size: calc(var(--standings-panel-font-size) * 0.90);
-    font-weight: var(--standings-panel-font-weight);
-
-    margin-left: 3px;
-    padding: 0 4px;
-
-    text-align: center;
-    min-width: 30px;
 }
+
+/**********************************************************************************************************************/
 
 /**********************************************************************************************************************/
 
@@ -90,12 +162,19 @@
 {
     width: var(--standings-panel-col-01-width);
     text-align: center;
+    vertical-align: middle;
 }
 
 #tower-panel .vehicle-position
 {
     width: var(--standings-panel-col-02-width);
+
+    background: #fff;
+    color: var(--text-color-dark);
+
     text-align: center;
+    font-weight: calc(var(--standings-panel-font-weight) + 100);
+    font-variant-numeric: tabular-nums;
 }
 
 #tower-panel .vehicle-driver
@@ -128,6 +207,7 @@
     right: 0;
 
     box-shadow: -12px 0 12px -8px rgba(0, 0, 0, 0.2);
+    border-radius: 999px 0 0 999px;
     background-color: var(--pit-color);
     color: var(--text-color-dark);
 
@@ -152,6 +232,20 @@
 {
     text-align: center;
     width: var(--standings-panel-col-06-width);
+}
+
+/* Neutral pill behind the gap value; the gap-less colours still set the text colour on the cell. */
+#tower-panel .gap-chip
+{
+    display: inline-block;
+    min-width: 3.2em;
+    padding: .08em .4em;
+
+    border-radius: 999px;
+    background: var(--timing-bg);
+
+    text-align: center;
+    font-variant-numeric: tabular-nums;
 }
 
 #tower-panel .vehicle-extra-column
@@ -182,16 +276,17 @@
 #tower-panel .sector-bar
 {
     background-color: var(--standings-panel-sector-inactive-color);
-    border-radius: 2px;
+    border-radius: 999px;
     overflow: hidden;
-    height: 2px;
+    height: 3px;
     flex: 1;
 }
 
 #tower-panel .sector-bar-fill
 {
     transition: width var(--transition-speed);
-    border-radius: 2px;
+    border-radius: 999px;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.18);
     height: 100%;
 }
 
