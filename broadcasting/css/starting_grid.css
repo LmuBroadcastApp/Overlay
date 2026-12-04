@@ -522,7 +522,14 @@
 
     color: var(--starting-grid-text-color);
 
-    background: var(--class-color, var(--starting-grid-accent-color));
+    /*
+     * Same gradient recipe as the header wash: a class-coloured glow over a diagonal, laid on the
+     * card fill so the far end settles into the neutral dark instead of flat class colour.
+     */
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%),
+        var(--starting-grid-card-color);
     border: 1px solid var(--starting-grid-divider-color);
 }
 
