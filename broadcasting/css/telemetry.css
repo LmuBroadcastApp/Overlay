@@ -145,7 +145,7 @@
 {
     flex: 1 1 0;
     height: calc(var(--telemetry-gauge-size) * 0.10);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.14);
     border-radius: 2px;
     overflow: hidden;
 }
@@ -277,8 +277,8 @@
     height: 100%;
     padding: 2px var(--panel-padding);
 
-    border-left: 1px solid rgba(255, 255, 255, 0.10);
-    border-right: 1px solid rgba(255, 255, 255, 0.10);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 #timing-tower .delta-row

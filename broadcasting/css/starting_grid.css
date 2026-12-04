@@ -259,7 +259,7 @@
 
     /* Translucent so the header wash carries through the tile instead of a flat black slab, with
      * a soft inset shadow keeping the map recessed without cutting it off from the sidebar. */
-    background: rgba(0, 0, 0, 0.18);
+    background: rgba(0, 0, 0, 0.28);
     border: 1px solid var(--starting-grid-divider-color);
     box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.35);
 }
@@ -661,7 +661,7 @@
      * contrast over a bright feed, and a hairline that fades at both ends so the head separates
      * from the car area without a hard edge to catch the eye.
      */
-    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0)), linear-gradient(to right, transparent, var(--starting-grid-divider-color) 12%, var(--starting-grid-divider-color) 88%, transparent);
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)), linear-gradient(to right, transparent, var(--starting-grid-divider-color) 12%, var(--starting-grid-divider-color) 88%, transparent);
     background-position: top left, bottom left;
     background-size: 100% 100%, 100% 1px;
     background-repeat: no-repeat;

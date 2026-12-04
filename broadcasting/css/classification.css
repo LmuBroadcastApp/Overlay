@@ -660,9 +660,9 @@
 /**********************************************************************************************************************/
 
 /* Top three: a faint metal tint on the row and a metal edge on the position block. */
-#classification-panel .classification-table tbody tr.podium-1 td { background: rgba(255, 215, 0, 0.09); }
-#classification-panel .classification-table tbody tr.podium-2 td { background: rgba(200, 208, 220, 0.08); }
-#classification-panel .classification-table tbody tr.podium-3 td { background: rgba(205, 127, 50, 0.09); }
+#classification-panel .classification-table tbody tr.podium-1 td { background: rgba(255, 215, 0, 0.12); }
+#classification-panel .classification-table tbody tr.podium-2 td { background: rgba(200, 208, 220, 0.11); }
+#classification-panel .classification-table tbody tr.podium-3 td { background: rgba(205, 127, 50, 0.12); }
 
 #classification-panel .classification-table tbody tr.podium-1 .classification-position { filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.65)); }
 #classification-panel .classification-table tbody tr.podium-2 .classification-position { filter: drop-shadow(0 0 5px rgba(200, 208, 220, 0.55)); }
@@ -671,7 +671,7 @@
 /* The car the camera is on: bright outline around the whole tile. */
 #classification-panel .classification-table tbody tr.focus td
 {
-    background: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.18);
     box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #fff;
 }
 
