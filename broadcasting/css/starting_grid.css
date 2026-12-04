@@ -358,25 +358,12 @@
     letter-spacing: .16em;
     text-transform: uppercase;
     font-weight: 700;
-    font-size: .58em;
+    font-size: 1.0em;
 
     color: var(--starting-grid-text-color);
 
-    background: var(--starting-grid-row-label-fill);
-    border: 1px solid var(--starting-grid-divider-color);
-    backdrop-filter: blur(var(--starting-grid-row-label-blur));
-}
-
-#starting-grid-panel .class-label:before
-{
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-
     background: var(--class-color, var(--starting-grid-accent-color));
+    border: 1px solid var(--starting-grid-divider-color);
 }
 
 /*
