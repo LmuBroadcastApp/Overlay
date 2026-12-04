@@ -234,17 +234,9 @@
     width: var(--standings-panel-col-06-width);
 }
 
-/* Neutral pill behind the gap value; the gap-less colours still set the text colour on the cell. */
+/* Plain tabular gap; the cell centres it and the gap-less classes set the text colour. */
 #tower-panel .gap-chip
 {
-    display: inline-block;
-    min-width: 3.2em;
-    padding: .08em .4em;
-
-    border-radius: 999px;
-    background: var(--timing-bg);
-
-    text-align: center;
     font-variant-numeric: tabular-nums;
 }
 

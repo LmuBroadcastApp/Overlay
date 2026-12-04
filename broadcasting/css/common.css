@@ -88,6 +88,7 @@
     --session-panel-position-left: calc(var(--standings-panel-position-left) + var(--standings-panel-col-01-width));
     --session-panel-position-top: 1.0rem;                                              /** Position from the top of the screen */
     --session-panel-font-size: 1em;                                                    /** General font size of the panel */
+    --session-panel-accent-color: rgba(255, 255, 255, 0.55);                            /** Neutral accent sweep along the card's top edge, never a status colour */
 
     /** Driver panel */
     --driver-panel-width: 400px;                                                        /** Minimum width of the panel (it will expand if the driver name is too long) */
