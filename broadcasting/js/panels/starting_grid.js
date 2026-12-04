@@ -114,6 +114,14 @@ class StartingGridPanel
         if (key === 'standings')
         {
             this.counter_standings_curr++;
+
+            // The header carries the field size and the pole sitter's class, so a change in the
+            // field has to rebuild it even when the session clock has not pushed a new update.
+            if (!this.standings || this.standings.length !== value?.length)
+            {
+                this.headerDirty = true;
+            }
+
             this.standings = value;
         }
         else if (key === 'session')
@@ -369,6 +377,13 @@ class StartingGridPanel
     _renderHeader()
     {
         this.headerDirty = false;
+
+        // The header wears the pole sitter's class so its topline, wash and map frame tint to the
+        // front of the field. The class only carries --class-color here: the id rule keeps the
+        // sidebar's own card fill.
+        const fieldClass = this._getFieldClass();
+        if (this.header.className !== fieldClass) this.header.className = fieldClass;
+
         let html = this.session === null ? '' : this._buildHeaderHTML();
 
         // A new session arrives every second while most of the header stays the same, so the
@@ -391,14 +406,25 @@ class StartingGridPanel
      */
     _buildHeaderHTML()
     {
-        return `<div class='grid-header-block'>
+        const sessionName = (this.session.name || 'Grid').trim();
+        const cars = Array.isArray(this.standings) ? this.standings.length : 0;
+
+        return `<div class='grid-header-wash'></div>
+            <div class='grid-header-wedge'>${HtmlEscape(sessionName)}</div>
+            <div class='grid-header-badge'>
+                <span class='grid-header-kicker'>Starting Grid</span>
+                <div class='grid-header-count'><strong>${cars}</strong><span>Cars</span></div>
+            </div>
+            <div class='grid-header-block grid-header-title'>
                 <strong class='grid-header-value'>${HtmlEscape(this.session.trackName)}</strong>
-                <span class='grid-header-sub'>${this._getTrackSummary(this.session, this.standings)}</span>
+                <span class='grid-header-sub'>${this._getTrackSummary(this.session)}</span>
             </div>
             <div class='grid-header-group'>
                 <div class='grid-header-map'>
                     <span class='grid-header-label'>Circuit</span>
-                    <canvas class='grid-header-map-canvas' aria-label='Circuit map'></canvas>
+                    <div class='grid-header-map-frame'>
+                        <canvas class='grid-header-map-canvas' aria-label='Circuit map'></canvas>
+                    </div>
                 </div>
                 <div class='grid-header-divider'></div>
                 <div class='grid-header-block grid-header-weather'>
@@ -596,32 +622,20 @@ class StartingGridPanel
     }
 
     /**
-     * Summarizes the circuit and the session, showing the track length only when the backend
-     * reports a usable one.
+     * Summarizes the circuit length, shown only when the backend reports a usable one. The session
+     * name and the field size now live in the header's wedge and number block, so the summary keeps
+     * just the track length under the circuit name.
      * @param {Object} session Session payload.
-     * @param {Attay<Object>} standings Standings payload.
-     * @returns {string} Session name and track length.
+     * @returns {string} Track length, or an empty string when the backend carries none.
      */
-    _getTrackSummary(session, standings)
+    _getTrackSummary(session)
     {
-        let parts = [];
-
-        if (session.name)
-        {
-            parts.push(session.name);
-        }
-
         if (Number.isFinite(session.trackDistance) && session.trackDistance > 0)
         {
-            parts.push(`${(session.trackDistance / 1000).toFixed(3)} km`);
+            return HtmlEscape(`${(session.trackDistance / 1000).toFixed(3)} km`);
         }
 
-        if (standings && standings.length > 0)
-        {
-            parts.push(`󰶓 ${standings.length}`);
-        }
-
-        return parts.map(part => HtmlEscape(part)).join(' &middot; ');
+        return '';
     }
 
     /**
@@ -735,6 +749,27 @@ class StartingGridPanel
     _getGridOrder()
     {
         return [...this.standings].sort((a, b) => a.race_position - b.race_position);
+    }
+
+    /**
+     * Returns the CSS class carrying the pole sitter's colour, which is what tints the header.
+     * The lowest race position is the pole, so the header agrees with the first car on the grid
+     * rather than depending on whatever order the standings happened to arrive in.
+     * @returns {string} Vehicle class CSS class.
+     */
+    _getFieldClass()
+    {
+        let pole = null;
+
+        for (const vehicle of this.standings || [])
+        {
+            if (pole === null || vehicle.race_position < pole.race_position)
+            {
+                pole = vehicle;
+            }
+        }
+
+        return CSSClassFromVehicleClass(pole?.vehicle_class);
     }
 
     /**
