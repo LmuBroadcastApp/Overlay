@@ -154,6 +154,7 @@ class TowerPanel
             vehicle_class: "multiclass",
             sector_bars: false,
             hide_dnf: false,
+            expand_focus_class: false,
             extras: []
         };
     }
@@ -180,8 +181,10 @@ class TowerPanel
         else if (key === 'overlay_controls')
         {
             this.controls = value;
-            this.vehicle_control.clear();
             this.animation_duration = this.controls.overtake_animation_speed * 1000;
+
+            this.vehicle_control.clear();
+            this.counter_standings_curr++;
         }
         else if (key === 'map')
         {
@@ -510,13 +513,13 @@ class TowerPanel
      */
     _getScrollRange(c, v, static_entries, dynamic_entries, update_rate)
     {
-        if (v.length <= static_entries)
+        if (v.length <= static_entries || dynamic_entries <= 0)
         {
             if (this.vehicle_control.has(c))
             {
                 this.vehicle_control.delete(c);
             }
-            return { start: 0, end: v.length };
+            return { start: 0, end: Math.min(v.length, static_entries) };
         }
 
         if (!this.vehicle_control.has(c))
@@ -601,16 +604,22 @@ class TowerPanel
             return this.vdom.h('div', null, tables);
         }
 
-        for (const [c, s] of GetByClasses(this._getStandings()))
+        const standings = this._getStandings();
+        const expand = this.controls.expand_focus_class;
+        const focused = expand ? StandingsGetFocus(this.standings) : null;
+
+        for (const [c, s] of GetByClasses(standings))
         {
+            let showAll = focused !== null && focused.vehicle_class === c;
+
             let renderInfo =
             {
                 extras: this.controls.extras,
                 isRace: this.session.name.toLowerCase().includes("race"),
 
                 update_rate: this.controls.update_rate,
-                static_entries: this.controls.static_entries,
-                dynamic_entries: this.controls.dynamic_entries,
+                static_entries: expand ? (showAll ? s.length : 3) : this.controls.static_entries,
+                dynamic_entries: expand ? 0 : this.controls.dynamic_entries,
 
                 vehicle_class: c,
                 standings: s
