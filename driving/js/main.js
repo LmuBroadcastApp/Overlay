@@ -181,9 +181,9 @@ const callBacks =
     }
 };
 
-// Create websocket instance (port can be overridden with ?port=1234 in the URL)
-const wsPort = new URLSearchParams(window.location.search).get('port') || '6433';
-const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.hostname}:${wsPort}`);
+// Create websocket instance on the same port that served the page (override with ?port=1234)
+const wsPort = new URLSearchParams(window.location.search).get('port');
+const webSocketWrapper = new WebSocketWrapper(wsPort ? `ws://${window.location.hostname}:${wsPort}` : `ws://${window.location.host}`);
 webSocketWrapper.setCallback(callBacks);
 
 // Register panels

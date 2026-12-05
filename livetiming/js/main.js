@@ -32,7 +32,7 @@ const callBacks =
 /**
  * Shared websocket connection for the livetiming page.
  */
-const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.hostname}:6433`);
+const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.host}`);
 webSocketWrapper.setCallback(callBacks);
 
 /**

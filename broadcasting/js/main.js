@@ -345,7 +345,7 @@ const callBacks =
 /**
  * Shared websocket connection for the broadcasting overlay.
  */
-const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.hostname}:6433`);
+const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.host}`);
 webSocketWrapper.setCallback(callBacks);
 
 /**

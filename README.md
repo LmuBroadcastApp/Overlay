@@ -2,7 +2,7 @@
 
 The web overlay pages used by **LMUBroadcastApp** for Le Mans Ultimate.
 
-This project is plain HTML, CSS and JavaScript — there is no build step, no bundler and no framework. The pages are served by the app's built-in HTTP server and receive live race data over the app's WebSocket server. The same pages can be opened in a normal browser for preview or used directly as an OBS browser source.
+This project is plain HTML, CSS and JavaScript — there is no build step, no bundler and no framework. The pages are served by the app's built-in server, which also carries the live race data over the same port as a WebSocket. The same pages can be opened in a normal browser for preview or used directly as an OBS browser source.
 
 ---
 
@@ -14,7 +14,7 @@ This project is plain HTML, CSS and JavaScript — there is no build step, no bu
 | **Driving** | `http://localhost:6432/driving/index.html` | Driver-focused overlay: input telemetry, pit-stop estimation, damage, weather and track map |
 | **Livetiming** | `http://localhost:6432/livetiming/index.html` | Full-page live timing for a second screen or browser: session header, complete standings table and track map |
 
-Ports are configurable in the app (`File → Settings → Servers`). The default HTTP port is `6432`; the default WebSocket port is `6433`.
+The port is configurable in the app (`File → Settings → Servers`). The default server port is `6432`; the pages open their WebSocket against the same port they were loaded from.
 
 ---
 
@@ -26,7 +26,7 @@ Le Mans Ultimate
       ▼
 LMUBroadcastApp  ── HTTP :6432 ──► these pages
       │
-      └──────────── WebSocket :6433 ──► live data
+      └──────────── WebSocket :6432 ──► live data
 ```
 
 `shared/js/websocket.js` connects to the WebSocket server, parses JSON messages and dispatches them to the page's callbacks. `shared/js/state.js` stores the latest payload per feed, and `shared/js/registry.js` creates and updates the registered panels on a fixed animation loop.
@@ -42,7 +42,7 @@ LMUBroadcastApp  ── HTTP :6432 ──► these pages
 | `overlay_controls` | Operator switches: focus panel, animation speeds, grid/classification visibility, tower options |
 | `overlay_settings` | Persisted panel enable flags, positions, colours, typography and scales |
 
-The broadcasting and livetiming pages connect to `ws://<host>:6433`. The driving page accepts an optional `?port=` query parameter.
+The broadcasting and livetiming pages connect to `ws://<host>:<port>` using the same host and port they were served from. The driving page accepts an optional `?port=` query parameter to override it.
 
 ---
 
@@ -153,7 +153,7 @@ LMUBroadcasOverlay/
 5. To use this folder instead of the overlay packed inside the app, set `File → Settings → Servers → Assets directory` to this directory. Clearing the field returns to the built-in copy.
 
 **Standalone preview**
-Serve the folder with any static HTTP server (opening `index.html` directly also works for layout-only preview). Live data still requires LMUBroadcastApp's WebSocket server on port `6433`.
+Serve the folder with any static HTTP server (opening `index.html` directly also works for layout-only preview). Live data still requires LMUBroadcastApp's server, with its WebSocket on the same port as the HTTP pages (default `6432`).
 
 **Mock mode**
 The broadcasting and livetiming pages can generate local data without the app. Append `?mock` to the page URL:
