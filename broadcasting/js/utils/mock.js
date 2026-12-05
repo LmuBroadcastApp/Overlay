@@ -172,6 +172,7 @@
             show_last_pitstop: true,
             show_starting_grid: window.location.search.includes('grid') && !window.location.search.includes('classification'),
             show_current_classification: window.location.search.includes('classification'),
+            classification_show_vehicle_name: false,
             grid_page_duration_sec: window.location.search.includes('allgrid') ? 0 : 5,
             grid_page_rows: Number(new URLSearchParams(window.location.search).get('rows')) || 3,
             publicity_text: 'LMU Broadcast App — Live timing, telemetry and race coverage',

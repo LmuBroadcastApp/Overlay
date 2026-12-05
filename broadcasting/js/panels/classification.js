@@ -39,7 +39,8 @@ class ClassificationPanel
         {
             gap_mode: 'leader',
             name_source: 'driver',
-            driver_name: 'short'
+            driver_name: 'short',
+            classification_show_vehicle_name: false
         };
 
         this.vdom = new VirtualDOM();
@@ -72,6 +73,7 @@ class ClassificationPanel
         else if (key === 'overlay_controls')
         {
             this.controls = value;
+            this.counter_standings_test = -1;
         }
         else if (key === 'overlay_exclusive')
         {
@@ -276,6 +278,8 @@ class ClassificationPanel
 
         let bestLap = Math.min(...vehicles.filter(v => v.best_lap > 0).map(v => v.best_lap));
         let fastestLap = Number.isFinite(bestLap) ? `<span class='classification-class-fl'>FL ${HtmlEscape(LaptimeToString(bestLap))}</span>` : '';
+        let showVehicleName = this.controls.classification_show_vehicle_name === true;
+        let nameHeader = showVehicleName ? 'Vehicle / Driver' : 'Driver / Team';
 
         let html = `<section class='classification-class ${CSSClassFromVehicleClass(className)}'>
             <header class='classification-class-head'>
@@ -291,7 +295,7 @@ class ClassificationPanel
                         <tr>
                             <th>Pos</th>
                             <th></th>
-                            <th>Driver / Team</th>
+                            <th>${nameHeader}</th>
                             <th>Laps</th>
                             <th>Gap</th>
                         </tr>
@@ -304,9 +308,11 @@ class ClassificationPanel
             let position = this._getClassPosition(vehicle);
             let delta = qualy - position;
 
-            let name = VehicleGetName(vehicle, this.controls);
-            let team = vehicle.vehicle_name ?? '';
-            let teamLine = team && team !== name ? `<span class='classification-team'>${HtmlEscape(team)}</span>` : '';
+            let vehicleName = vehicle.vehicle_name ?? '';
+            let showVehicle = showVehicleName && vehicleName.length > 0;
+            let name = showVehicle ? vehicleName : VehicleGetName(vehicle, this.controls);
+            let secondary = showVehicle ? (vehicle.driver ?? '') : vehicleName;
+            let teamLine = secondary && secondary !== name ? `<span class='classification-team'>${HtmlEscape(secondary)}</span>` : '';
             let manufacturer = vehicle.manufacturer?.trim() || 'Default';
 
             let isOut = this._isOut(vehicle) === 1;
