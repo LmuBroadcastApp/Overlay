@@ -27,7 +27,7 @@
 
 #battle-panel .battle-table td
 {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
     text-align: center;
 
     padding-right: var(--cell-padding-x);

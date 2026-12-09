@@ -80,7 +80,7 @@ class DriverPanel
         this.element.querySelector('.driver-vehicle-number').textContent = "#" + this.vehicle.vehicle_number;
 
         this.element.querySelector('.driver-vehicle-position').textContent = "P" + this.vehicle.race_position_class;
-        this.element.querySelector('.driver-vehicle-number').style.backgroundColor = ColorFromVehicleClass(this.vehicle.vehicle_class);
+        this.element.querySelector('#driver-info').style.setProperty('--driver-class-color', ColorFromVehicleClass(this.vehicle.vehicle_class));
 
         this.updateVeCell();
     }

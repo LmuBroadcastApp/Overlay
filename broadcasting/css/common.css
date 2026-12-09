@@ -5,16 +5,16 @@
     --text-color-primary: white;                                                        /** Primary text color for panels */
     --text-color-secondary: whitesmoke;                                                 /** Secondary text color (notices, labels) */
     --text-color-dark: black;                                                           /** Text on light/colored backgrounds */
-    --panel-dark-bg: rgba(16, 19, 26, 0.85);                                            /** Reusable dark background for panels and notifications */
+    --panel-dark-bg: rgba(14, 17, 24, 0.88);                                            /** Reusable dark background for panels and notifications */
 
     /** Surface recipe: tinted translucent fill, hairline edge, soft shadow, light blur (not frosted glass) */
-    --surface-color: rgba(16, 19, 26, 0.68);                                            /** Main panel fill */
-    --surface-color-alt: rgba(16, 19, 26, 0.48);                                        /** Secondary fill (gaps, extra columns, table bodies) */
-    --surface-color-strong: rgba(16, 19, 26, 0.85);                                     /** Headers and emphasized areas */
-    --surface-border: rgba(255, 255, 255, 0.08);                                        /** Hairline edge color */
+    --surface-color: rgba(14, 17, 24, 0.86);                                            /** Main panel fill */
+    --surface-color-alt: rgba(14, 17, 24, 0.64);                                        /** Secondary fill (gaps, extra columns, table bodies) */
+    --surface-color-strong: rgba(12, 14, 20, 0.92);                                     /** Headers and emphasized areas */
+    --surface-border: rgba(255, 255, 255, 0.12);                                        /** Hairline edge color */
     --surface-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--surface-border);
     --surface-blur: blur(6px);                                                          /** Backdrop blur, kept light on purpose */
-    --surface-divider: rgba(255, 255, 255, 0.10);                                       /** Inner dividers */
+    --surface-divider: rgba(255, 255, 255, 0.14);                                       /** Inner dividers */
 
     --cell-padding-x: 5px;                                                              /** Horizontal padding for table cells */
     --panel-padding: 10px;                                                              /** General panel padding */
@@ -32,8 +32,8 @@
     --timing-purple: #a29bfe;                                                           /** Overall best sector */
     --timing-yellow: #eccc68;                                                           /** Yellow flag / yellow sector */
     --timing-text-dark: #000;                                                           /** Text on colored timing backgrounds */
-    --timing-bg: rgba(255, 255, 255, 0.07);                                             /** Default timing background */
-    --timing-bg-inactive: rgba(255, 255, 255, 0.04);                                    /** Inactive timing cell background */
+    --timing-bg: rgba(255, 255, 255, 0.10);                                             /** Default timing background */
+    --timing-bg-inactive: rgba(255, 255, 255, 0.06);                                    /** Inactive timing cell background */
     --timing-inactive: #444;                                                            /** Inactive timing text color */
 
     /** Telemetry input colors */
@@ -88,24 +88,26 @@
     --session-panel-position-left: calc(var(--standings-panel-position-left) + var(--standings-panel-col-01-width));
     --session-panel-position-top: 1.0rem;                                              /** Position from the top of the screen */
     --session-panel-font-size: 1em;                                                    /** General font size of the panel */
+    --session-panel-accent-color: rgba(255, 255, 255, 0.70);                            /** Neutral accent sweep along the card's top edge, never a status colour */
 
     /** Driver panel */
     --driver-panel-width: 400px;                                                        /** Minimum width of the panel (it will expand if the driver name is too long) */
     --driver-panel-font-size: 1em;                                                      /** General font size of the panel */
     --driver-panel-position-right: 1.0rem;                                              /** Position from the right of the screen */
     --driver-panel-position-bottom: 1.0rem;                                             /** Position from the bottom of the screen */
-    --driver-panel-background-color: var(--surface-color);                              /** Panel general background */
-    --driver-panel-vehicle-number-background-color: rgba(255, 255, 255, 0.6);           /** This will be overridden by the vehicle class color */
-    --driver-panel-vehicle-position-background-color: rgba(255, 255, 255, 0.6);         /** Vehicle position background */
+    --driver-panel-background-color: rgba(14, 17, 24, 0.88);                            /** Panel general background */
+    --driver-panel-vehicle-number-background-color: rgba(255, 255, 255, 0.75);          /** This will be overridden by the vehicle class color */
+    --driver-panel-vehicle-position-background-color: rgba(255, 255, 255, 0.75);        /** Vehicle position background */
 
     /** Weather forecast panel */
-    --weather-panel-header-background-color: var(--surface-color-strong);               /** Background color for the table header */
-    --weather-panel-body-background-color: var(--surface-color-alt);                    /** Background color for the table body */
+    --weather-panel-header-background-color: rgba(12, 14, 20, 0.92);                    /** Background color for the table header */
+    --weather-panel-body-background-color: rgba(16, 19, 26, 0.72);                      /** Background color for the table body */
     --weather-panel-text-color: rgb(240, 240, 240);                                     /** Header and body text color */
     --weather-panel-position-right: 1.0rem;                                             /** Position from the right of the screen */
     --weather-panel-position-top: 1.0rem;                                               /** Position from the top of the screen */
     --weather-panel-img-width: 24px;                                                    /** Width of each item (icon, time, temperature) */
     --weather-panel-font-size: 1em;                                                     /** General font size of the panel */
+    --weather-panel-accent-color: var(--progress-bar-color);                            /** Forecast accent, shared with the rain-chance progress bar */
 
     /** Map panel */
     --map-panel-position-right: 1rem;                                                   /** Position from the right of the screen */
@@ -168,18 +170,18 @@
     --starting-grid-pager-height: 32px;                                                 /** Height of the pager band */
 
     /** Starting grid, surface recipe, shared by every glass surface in the panel. */
-    --starting-grid-scrim-color: rgba(0, 0, 0, 0.20);                                   /** Flat wash over the whole window, no gradient, so the feed is dimmed evenly */
+    --starting-grid-scrim-color: rgba(0, 0, 0, 0.30);                                   /** Flat wash over the whole window, no gradient, so the feed is dimmed evenly */
     --starting-grid-glass-blur: 18px;                                                    /** Backdrop blur radius, unused while the card and header fills stay opaque */
     --starting-grid-glass-shadow: inset 0 0 0 1px var(--starting-grid-divider-color);    /** Crisp surface edge; an exterior shadow would form visible bands between header, body and pager */
-    --starting-grid-row-label-fill: rgba(0, 0, 0, 0.55);                                /** Backing chip behind each row label */
+    --starting-grid-row-label-fill: rgba(0, 0, 0, 0.65);                                /** Backing chip behind each row label */
     --starting-grid-row-label-blur: 10px;                                               /** Backdrop blur on the row label, the one surface translucent enough to show it */
-    --starting-grid-meta-fill: rgba(0, 0, 0, 0.72);                                     /** Fill of the meta bar under the vehicle */
+    --starting-grid-meta-fill: rgba(0, 0, 0, 0.82);                                     /** Fill of the meta bar under the vehicle */
 
     /** Starting grid, accents and dividers. */
     --starting-grid-tick-color: var(--text-color-primary);                              /** Tick that leaves each card towards the centre gap, and the active pager dot. Neutral, because yellow means a yellow flag on the other panels */
-    --starting-grid-tick-fade: rgba(255, 255, 255, 0.25);                               /** Far end of the tick gradient, the alpha it fades to at the number */
-    --starting-grid-tick-glow: 0 0 12px rgba(255, 255, 255, 0.35);                      /** Glow around the tick, so it reads over a bright feed */
-    --starting-grid-divider-color: rgba(255, 255, 255, 0.10);                           /** Hairline between the head and the car area, and the row label edge */
+    --starting-grid-tick-fade: rgba(255, 255, 255, 0.32);                               /** Far end of the tick gradient, the alpha it fades to at the number */
+    --starting-grid-tick-glow: 0 0 12px rgba(255, 255, 255, 0.42);                      /** Glow around the tick, so it reads over a bright feed */
+    --starting-grid-divider-color: rgba(255, 255, 255, 0.14);                           /** Hairline between the head and the car area, and the row label edge */
     --starting-grid-card-fill: linear-gradient(160deg, #2a2a2e 0%, #1a1a1d 60%, #141416 100%);  /** Card surface, a faint diagonal sheen over the neutral dark */
     --starting-grid-stripe-width: 5px;                                                  /** Class coloured stripe down the left edge of each card head */
     --starting-grid-topline-width: 2px;                                                 /** Class coloured line along the top edge of each card */
@@ -192,11 +194,11 @@
 
     /** Classification (fullscreen) */
     --classification-font-size: 1.5em;                                                  /** General font size of the panel */
-    --classification-scrim-color: rgba(0, 0, 0, 0.20);                                  /** Flat wash over the whole window, the same scrim the starting grid uses */
+    --classification-scrim-color: rgba(0, 0, 0, 0.30);                                  /** Flat wash over the whole window, the same scrim the starting grid uses */
     --classification-header-height: 5rem;                                               /** Height of the title bar at the top */
-    --classification-header-bg: var(--surface-color-strong);                            /** Background of the title bar */
+    --classification-header-bg: linear-gradient(90deg, rgba(14, 17, 24, 0.95) 0%, rgba(14, 17, 24, 0.88) 60%, rgba(14, 17, 24, 0.60) 100%);  /** Gradient behind the title bar */
     --classification-panel-bg: var(--surface-color);                                    /** Background of each class column */
-    --classification-cell-bg: var(--surface-color-alt);                                 /** Position chip background */
+    --classification-cell-bg: rgba(255, 255, 255, 0.12);                                /** Movement and gap chip background */
     --classification-gain-color: var(--timing-green);                                   /** Position gained since the previous update */
     --classification-lost-color: var(--penalty-color);                                  /** Position lost since the previous update */
 }
@@ -250,6 +252,55 @@ body
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
+}
+
+/**********************************************************************************************************************/
+
+/*
+ * Publicity banner shared by the fullscreen starting grid and classification overlays. It sits
+ * flush with the bottom edge and only takes space while a panel carries the has-publicity class,
+ * which the overlay controls add when a publicity text is set. The panels read the same
+ * --publicity-height token to lift their own content above the banner.
+ */
+.has-publicity
+{
+    --publicity-height: 2.5rem;
+}
+
+.publicity-banner
+{
+    display: none;
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+
+    height: var(--publicity-height, 0px);
+    padding: 0 2rem;
+
+    background: linear-gradient(to right, transparent, var(--surface-color-strong) 12%, var(--surface-color-strong) 88%, transparent);
+    border-top: 1px solid var(--surface-divider);
+
+    color: var(--text-color-primary);
+    font-size: .7em;
+    font-weight: 700;
+    letter-spacing: .18em;
+    line-height: calc(var(--publicity-height, 0px) - 1px);
+    text-align: center;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.has-publicity > .publicity-banner
+{
+    display: block;
 }
 
 /**********************************************************************************************************************/

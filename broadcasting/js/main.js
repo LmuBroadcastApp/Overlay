@@ -77,6 +77,40 @@ function GetFocusPanels(controls)
 }
 
 /**
+ * @brief Fullscreen overlays that show the operator's publicity text at their bottom edge.
+ */
+const PUBLICITY_BANNERS =
+[
+    { panel: '#starting-grid-panel', banner: '#starting-grid-publicity' },
+    { panel: '#classification-panel', banner: '#classification-publicity' }
+];
+
+/**
+ * Applies the publicity text the operator set in the overlay controls to the fullscreen overlays.
+ *
+ * The banners are plain text, so the value is written with textContent and never treated as
+ * markup. An empty or missing string removes the has-publicity class, which hides the banner and
+ * gives its height back to the panel content.
+ *
+ * @param {*} text Publicity text from the overlay controls payload.
+ */
+function UpdatePublicity(text)
+{
+    const value = typeof text === 'string' ? text.trim() : '';
+
+    for (const target of PUBLICITY_BANNERS)
+    {
+        const panel = document.querySelector(target.panel);
+        const banner = document.querySelector(target.banner);
+
+        if (!panel || !banner) continue;
+
+        panel.classList.toggle('has-publicity', value.length > 0);
+        banner.textContent = value;
+    }
+}
+
+/**
  * Applies the current enabled/disabled panel visibility state, also honoring the fullscreen overlays.
  *
  * The starting grid and the live classification are exclusive: while either is active it takes the
@@ -298,6 +332,7 @@ const callBacks =
     {
         stateManager.setState('overlay_controls', data);
         SetGridPagerTiming(document.documentElement, data);
+        UpdatePublicity(data.publicity_text);
         ApplyPanelVisibility();
     },
     onOverlaySettingsUpdate: (data) =>
@@ -310,7 +345,7 @@ const callBacks =
 /**
  * Shared websocket connection for the broadcasting overlay.
  */
-const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.hostname}:6433`);
+const webSocketWrapper = new WebSocketWrapper(`ws://${window.location.host}`);
 webSocketWrapper.setCallback(callBacks);
 
 /**

@@ -152,6 +152,8 @@ class NotificationController
      */
     _raceWinner(vehicles)
     {
+        vehicles = vehicles.filter((vehicle) => vehicle.status !== 'DNF');
+        if (vehicles.length == 0) return;
         if (vehicles[0].status != 'Finished' || this.session.name != 'RACE') return;
         let gap = vehicles.length > 1 ? vehicles[1].delta_to_class_leader.toFixed(1) : '0.0';
 
@@ -175,6 +177,7 @@ class NotificationController
      */
     _bestLap(vehicle)
     {
+        if (vehicle.status === 'DNF') return;
         if (vehicle.best_lap <= 0) return;
         let show_notification = false;
 
@@ -205,6 +208,7 @@ class NotificationController
     _possibleBestLap(vehicle)
     {
         if (!vehicle) return;
+        if (vehicle.status === 'DNF') return;
 
         let last = this.possible_fast_lap.get(vehicle.vehicle_class);
         if (last && last.slot_id === vehicle.slot_id) return;
@@ -232,6 +236,7 @@ class NotificationController
         const result = [];
         standings.forEach((v) =>
         {
+            if (v.status === 'DNF') return;
             if (v.best_lap > 0 && v.current_lap > 0)
             {
                 let sector1_notification = v.current_lap_sectors.sector1 > 0;
@@ -246,6 +251,7 @@ class NotificationController
                         vehicle_number: v.vehicle_number,
                         vehicle_class: v.vehicle_class,
                         driver: v.driver,
+                        status: v.status,
                         best_lap: v.best_lap,
                         projected_lap: projected
                     });
@@ -267,6 +273,7 @@ class NotificationController
      */
     _penalty(curr, prev)
     {
+        if (curr.status === 'DNF') return;
         if (curr.penalties.drive_through > prev.penalties.drive_through)
         {
             let msg =
@@ -321,6 +328,7 @@ class NotificationController
      */
     _incidents(curr, prev)
     {
+        if (curr.status === 'DNF') return;
         let impact_threshold = this.notifications?.impact_threshold ?? 500;
 
         if (curr.impact.et > prev.impact.et && curr.impact.points > impact_threshold)
@@ -347,6 +355,7 @@ class NotificationController
      */
     _trackLmits(curr, prev)
     {
+        if (curr.status === 'DNF') return;
         if (curr.cut_points > prev.cut_points)
         {
             let p = curr.cut_points - prev.cut_points;

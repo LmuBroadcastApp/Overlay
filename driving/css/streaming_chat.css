@@ -1,0 +1,74 @@
+#streaming-chat-panel
+{
+    height: var(--streaming-chat-height, auto);
+    width: var(--streaming-chat-width, 320px);
+
+    left: var(--streaming-chat-left);
+    top: var(--streaming-chat-top);
+
+    padding: var(--panel-padding);
+}
+
+#streaming-chat-panel.streaming-chat-transparent
+{
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 0;
+}
+
+#streaming-chat-panel.streaming-chat-transparent .pit-stop-header
+{
+    display: none;
+}
+
+#streaming-chat-panel .streaming-chat-messages
+{
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+#streaming-chat-panel .streaming-chat-message
+{
+    font-size: var(--streaming-chat-font-size, 0.9rem);
+    padding: 2px 0;
+
+    color: var(--text-primary);
+    line-height: 1.25;
+
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+
+#streaming-chat-panel .streaming-chat-username
+{
+    font-weight: 700;
+}
+
+#streaming-chat-panel .streaming-chat-action
+{
+    font-style: italic;
+}
+
+#streaming-chat-panel .streaming-chat-emote
+{
+    height: 1.6em;
+    vertical-align: middle;
+
+    margin: -0.2em 1px;
+}
+
+#streaming-chat-panel .streaming-chat-status
+{
+    padding: 2px 0;
+
+    color: var(--text-muted);
+    font-size: 0.8em;
+    font-weight: 600;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}

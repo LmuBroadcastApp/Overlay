@@ -10,6 +10,8 @@
 
 #classification-panel
 {
+    --classification-card-width: 616px;
+
     height: 100vh;
 
     position: relative;
@@ -47,43 +49,85 @@
     left: 0;
     right: 0;
 
-    display: flex;
-    align-items: center;
+    isolation: isolate;
+    overflow: hidden;
+
     justify-content: space-between;
+    align-items: center;
+
+    display: flex;
     gap: 1rem;
 
     height: var(--classification-header-height);
     padding: 0 1.5rem;
 
-    background: linear-gradient(90deg, rgba(16, 19, 26, 0.95) 0%, rgba(16, 19, 26, 0.80) 60%, rgba(16, 19, 26, 0.35) 100%);
-    border-bottom: 2px solid var(--progress-bar-color);
+    border-bottom: 2px solid var(--class-color, var(--starting-grid-accent-color));
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    background: var(--classification-header-bg);
+}
+
+/*
+ * Field-class wash over the title bar, the same recipe the starting grid header and its class
+ * labels use. It paints above the bar fill but below the content, and the class colour itself
+ * arrives from the leader's class on the header element.
+ */
+#classification-header::before
+{
+    position: absolute;
+    content: '';
+    inset: 0;
+
+    pointer-events: none;
+    z-index: -1;
+    opacity: .4;
+
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%);
+}
+
+/* Class-coloured accent along the top edge, matching the topline on each grid card. */
+#classification-header::after
+{
+    position: absolute;
+    content: '';
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    background: var(--class-color, var(--starting-grid-accent-color));
+    height: var(--starting-grid-topline-width);
+
+    pointer-events: none;
+    z-index: 1;
 }
 
 #classification-header .classification-heading
 {
-    display: flex;
-    flex-direction: column;
+    border-left: 4px solid var(--class-color, var(--starting-grid-accent-color));
     gap: 2px;
 
-    min-width: 0;
-    padding-left: .9rem;
+    flex-direction: column;
+    display: flex;
 
-    border-left: 4px solid var(--progress-bar-color);
+    padding-left: .9rem;
+    min-width: 0;
 }
 
 #classification-header .classification-eyebrow
 {
-    display: flex;
-    align-items: center;
+    color: var(--text-color-secondary);
     gap: .5em;
 
-    color: var(--text-color-secondary);
+    align-items: center;
+    display: flex;
 
     font-size: .55em;
     font-weight: 700;
-    letter-spacing: .18em;
+
     text-transform: uppercase;
+    letter-spacing: .18em;
 }
 
 #classification-header .classification-eyebrow::before
@@ -108,40 +152,57 @@
 {
     margin: 0;
 
-    font-size: 1.6em;
     font-weight: 800;
+    font-size: 1.6em;
+
     letter-spacing: .04em;
     line-height: 1.1;
-    text-transform: uppercase;
 
     white-space: nowrap;
     overflow: hidden;
+
+    text-transform: uppercase;
     text-overflow: ellipsis;
+}
+
+/* Short class-coloured rule closing the headline, the way the grid header closes its circuit. */
+#classification-header .classification-title::after
+{
+    display: block;
+    content: '';
+
+    height: var(--starting-grid-topline-width);
+    width: 44px;
+
+    background: var(--class-color, var(--starting-grid-accent-color));
+    margin-top: 6px;
 }
 
 #classification-header .classification-session-info
 {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: 1rem;
 
+    color: var(--text-color-secondary);
     min-width: 0;
 
-    color: var(--text-color-secondary);
-    font-size: .75em;
     font-variant-numeric: tabular-nums;
+    font-size: .75em;
 }
 
 #classification-header .classification-session
 {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     padding: .3rem .8rem;
 
-    background: var(--progress-bar-color);
+    background: var(--class-color, var(--starting-grid-accent-color));
     color: var(--text-color-primary);
 
-    font-weight: 800;
-    letter-spacing: .14em;
     text-transform: uppercase;
+    font-weight: 800;
+
+    letter-spacing: .14em;
     white-space: nowrap;
 }
 
@@ -153,38 +214,36 @@
 
 #classification-header .classification-track
 {
+    color: var(--text-color-primary);
     min-width: 0;
 
-    color: var(--text-color-primary);
     font-size: 1.15em;
     font-weight: 700;
 
+    text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 #classification-header .classification-count
 {
-    padding-left: 1rem;
-
     border-left: 1px solid var(--surface-divider);
-
     white-space: nowrap;
+    padding-left: 1rem;
 }
 
 #classification-header .classification-clock
 {
     padding-left: 1rem;
-
     border-left: 1px solid var(--surface-divider);
 
     color: var(--text-color-primary);
-    font-size: 1.6em;
-    font-weight: 700;
-    letter-spacing: .04em;
     line-height: 1;
 
+    font-size: 1.6em;
+    font-weight: 700;
+
+    letter-spacing: .04em;
     white-space: nowrap;
 }
 
@@ -192,24 +251,47 @@
 {
     position: absolute;
     top: var(--classification-header-height);
+
     left: 0;
     right: 0;
-    bottom: 0;
-
-    padding: 1rem;
+    bottom: var(--publicity-height, 0px);
 
     overflow: hidden;
+    padding: 1rem;
 }
 
 /**********************************************************************************************************************/
 
 #classification-panel .classification-grid
 {
-    display: grid;
     grid-template-columns: repeat(var(--classification-columns, 3), minmax(0, 1fr));
-    gap: 1.25rem;
+    display: grid;
 
+    gap: 1.25rem;
+    width: 100%;
+
+    max-width: calc(
+        var(--classification-columns, 3) * var(--classification-card-width) +
+        (var(--classification-columns, 3) - 1) * 1.25rem
+    );
+
+    margin: 0 auto;
     height: 100%;
+}
+
+/*
+ * Four or more classes on a narrow viewport: the manufacturer logos are the first thing to go so
+ * the gap and lap columns still fit without shrinking the text to an unreadable size.
+ */
+#classification-panel .classification-grid.tight .classification-table th:nth-child(2),
+#classification-panel .classification-grid.tight .classification-table td:nth-child(2)
+{
+    display: none;
+}
+
+#classification-panel .classification-grid.tight .classification-gap
+{
+    min-width: 4em;
 }
 
 /*
@@ -222,12 +304,18 @@
     display: flex;
     flex-direction: column;
 
+    max-width: var(--classification-card-width);
     min-width: 0;
+
+
     min-height: 0;
     overflow: hidden;
 
     background: var(--classification-panel-bg);
     border: 1px solid var(--surface-border);
+
+    /* Class-coloured topline across the card, the same edge every starting grid card carries. */
+    border-top: var(--starting-grid-topline-width) solid var(--class-color, var(--starting-grid-accent-color));
     box-shadow: var(--surface-shadow);
 }
 
@@ -235,28 +323,57 @@
 
 #classification-panel .classification-class-head
 {
-    display: flex;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
     align-items: stretch;
+    display: flex;
+
     justify-content: space-between;
+    flex: 0 0 auto;
     gap: .75rem;
 
-    flex: 0 0 auto;
-
-    background: var(--surface-color-strong);
     border-bottom: 1px solid var(--surface-divider);
+    background: var(--surface-color-strong);
 }
 
-/* Angled banner: the class colour block ends in a diagonal cut. */
+/*
+ * Gradient wash that lifts the class colour into the head fill without hurting legibility. It
+ * paints above the fill but below the banner and the fastest-lap readout.
+ */
+#classification-panel .classification-class-head::before
+{
+    position: absolute;
+    content: '';
+    inset: 0;
+
+    pointer-events: none;
+    z-index: -1;
+    opacity: .4;
+
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%);
+}
+
+/*
+ * Angled banner: the class colour block ends in a diagonal cut. It uses the same gradient recipe
+ * as the starting grid class labels, so the far end settles into the neutral dark.
+ */
 #classification-panel .classification-class-title
 {
-    display: flex;
     align-items: baseline;
+    display: flex;
     gap: .75rem;
 
-    min-width: 0;
     padding: .6rem 2.2rem .6rem 1rem;
+    min-width: 0;
 
-    background: var(--class-color, var(--starting-grid-accent-color));
+    background:
+        radial-gradient(130% 70% at 0% 0%, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 55%),
+        linear-gradient(160deg, var(--class-color, var(--starting-grid-accent-color)) 0%, transparent 65%),
+        var(--starting-grid-card-color);
     clip-path: polygon(0 0, 100% 0, calc(100% - 1.1rem) 100%, 0 100%);
 }
 
@@ -266,6 +383,7 @@
 
     font-size: 1.15em;
     font-weight: 800;
+
     letter-spacing: .1em;
     text-transform: uppercase;
 
@@ -277,25 +395,26 @@
 #classification-panel .classification-class-sub
 {
     color: rgba(255, 255, 255, 0.85);
-    font-size: .6em;
-    font-weight: 700;
-    letter-spacing: .1em;
     text-transform: uppercase;
 
+    font-weight: 700;
+    font-size: .6em;
+
+    letter-spacing: .1em;
     white-space: nowrap;
 }
 
 #classification-panel .classification-class-fl
 {
-    align-self: center;
-    padding-right: 1rem;
-
     color: var(--timing-purple);
-    font-size: .7em;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .06em;
+    padding-right: 1rem;
+    align-self: center;
 
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: .7em;
+
+    letter-spacing: .06em;
     white-space: nowrap;
 }
 
@@ -304,51 +423,50 @@
 #classification-panel .classification-list
 {
     flex: 1 1 auto;
-
     min-height: 0;
-
     overflow: auto;
+
     overscroll-behavior: contain;
     scrollbar-width: none;
 }
 
 #classification-panel .classification-table
 {
+    font-variant-numeric: tabular-nums;
     width: 100%;
 
     border-collapse: collapse;
     border-spacing: 0;
-
-    font-variant-numeric: tabular-nums;
 }
 
 #classification-panel .classification-table thead
 {
     position: sticky;
-    top: 0;
     z-index: 1;
+    top: 0;
 }
 
 #classification-panel .classification-table th
 {
     padding: .45rem .5rem;
 
-    background: var(--surface-color-strong);
     border-bottom: 2px solid var(--class-color, var(--starting-grid-accent-color));
+    background: var(--surface-color-strong);
     color: var(--text-color-secondary);
 
-    font-size: .6em;
     font-weight: 700;
-    letter-spacing: .14em;
-    text-align: right;
-    text-transform: uppercase;
+    font-size: .6em;
 
+    text-transform: uppercase;
+    text-align: right;
+
+    letter-spacing: .14em;
     white-space: nowrap;
 }
 
 #classification-panel .classification-table th:nth-child(1)
 {
-    padding-left: 1rem;
+    padding-left: .8rem;
     text-align: left;
 }
 
@@ -365,13 +483,13 @@
 
 #classification-panel .classification-table th:nth-child(4)
 {
-    width: 3.2em;
+    width: 2.8em;
 }
 
 #classification-panel .classification-table th:last-child
 {
-    width: 6.5em;
-    padding-right: 1rem;
+    width: 5.6em;
+    padding-right: .8rem;
 }
 
 /**********************************************************************************************************************/
@@ -384,12 +502,11 @@
 
 #classification-panel .classification-table td
 {
+    border-bottom: 1px solid var(--surface-divider);
     padding: .2rem .5rem;
 
-    border-bottom: 1px solid var(--surface-divider);
-
-    text-align: right;
     vertical-align: middle;
+    text-align: right;
 
     white-space: nowrap;
 }
@@ -401,7 +518,7 @@
 
 #classification-panel .classification-table tbody tr:nth-child(even)
 {
-    background: rgba(255, 255, 255, 0.035);
+    background: var(--surface-color-alt);
 }
 
 /* Drawn on the first cell: row borders are unreliable with border-collapse and dropped on the last row. */
@@ -412,7 +529,7 @@
 
 #classification-panel .classification-table td:nth-child(1)
 {
-    padding-left: 1rem;
+    padding-left: .8rem;
     text-align: left;
 }
 
@@ -431,12 +548,12 @@
 
 #classification-panel .classification-table td:last-child
 {
-    padding-right: 1rem;
+    padding-right: .8rem;
 }
 
 /**********************************************************************************************************************/
 
-/* Slanted position block filled with the class colour. */
+/* Slanted position block: a light sheen over the class colour so it reads as a raised chip. */
 #classification-panel .classification-position
 {
     display: inline-grid;
@@ -444,10 +561,13 @@
 
     min-width: 2.1em;
     height: 1.9em;
+
+    clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%);
     padding: 0 .35em;
 
-    background: var(--class-color, var(--starting-grid-accent-color));
-    clip-path: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%);
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.24) 0%, transparent 60%),
+        var(--class-color, var(--starting-grid-accent-color));
 
     font-size: .9em;
     font-weight: 800;
@@ -456,11 +576,12 @@
 #classification-panel .classification-movement
 {
     display: inline-block;
+
     margin-left: .35em;
     padding: .1em .4em;
 
+    background: var(--classification-cell-bg);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
 
     font-size: .65em;
     font-weight: 700;
@@ -484,9 +605,10 @@
 #classification-panel .classification-logo
 {
     display: block;
+    margin: 0 auto;
+
     width: 1.9em;
     height: 1.9em;
-    margin: 0 auto;
 
     object-fit: contain;
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
@@ -494,25 +616,26 @@
 
 #classification-panel .classification-driver
 {
+    text-transform: uppercase;
     display: block;
 
-    font-size: .9em;
     font-weight: 700;
+    font-size: .9em;
+
     letter-spacing: .02em;
     line-height: 1.2;
-    text-transform: uppercase;
 }
 
 #classification-panel .classification-team
 {
-    display: block;
     margin-top: 2px;
+    display: block;
 
     color: var(--text-color-secondary);
+    line-height: 1.25;
 
     font-size: .65em;
     font-weight: 400;
-    line-height: 1.25;
 }
 
 #classification-panel .classification-laps
@@ -521,33 +644,49 @@
     font-weight: 600;
 }
 
-/* Gap pill: neutral for the field, class colour for the leader. */
+/* Gap pill: neutral for the field, class colour with a sheen for the leader. */
 #classification-panel .classification-gap
 {
     display: inline-block;
-    min-width: 4.8em;
-    padding: .15em .6em;
+    text-align: center;
 
-    background: rgba(255, 255, 255, 0.08);
+    min-width: 4.4em;
+    padding: .15em .5em;
+
+    background: var(--classification-cell-bg);
     clip-path: polygon(.35em 0, 100% 0, calc(100% - .35em) 100%, 0 100%);
 
     font-size: .9em;
     font-weight: 600;
-    text-align: center;
 }
 
 #classification-panel .classification-table tbody tr:first-child .classification-gap
 {
-    background: var(--class-color, var(--starting-grid-accent-color));
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, transparent 60%),
+        var(--class-color, var(--starting-grid-accent-color));
+
     font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Class leader: a thicker class rail and a class-coloured bottom edge under the row. */
+#classification-panel .classification-table tbody tr:first-child td
+{
+    border-bottom-color: var(--class-color, var(--starting-grid-accent-color));
+}
+
+#classification-panel .classification-table tbody tr:first-child td:first-child
+{
+    box-shadow: inset 6px 0 0 var(--class-color, var(--starting-grid-accent-color));
 }
 
 /**********************************************************************************************************************/
 
 /* Top three: a faint metal tint on the row and a metal edge on the position block. */
-#classification-panel .classification-table tbody tr.podium-1 td { background: rgba(255, 215, 0, 0.09); }
-#classification-panel .classification-table tbody tr.podium-2 td { background: rgba(200, 208, 220, 0.08); }
-#classification-panel .classification-table tbody tr.podium-3 td { background: rgba(205, 127, 50, 0.09); }
+#classification-panel .classification-table tbody tr.podium-1 td { background: rgba(255, 215, 0, 0.12); }
+#classification-panel .classification-table tbody tr.podium-2 td { background: rgba(200, 208, 220, 0.11); }
+#classification-panel .classification-table tbody tr.podium-3 td { background: rgba(205, 127, 50, 0.12); }
 
 #classification-panel .classification-table tbody tr.podium-1 .classification-position { filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.65)); }
 #classification-panel .classification-table tbody tr.podium-2 .classification-position { filter: drop-shadow(0 0 5px rgba(200, 208, 220, 0.55)); }
@@ -556,7 +695,7 @@
 /* The car the camera is on: bright outline around the whole tile. */
 #classification-panel .classification-table tbody tr.focus td
 {
-    background: rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.18);
     box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #fff;
 }
 
@@ -573,17 +712,18 @@
 /* Class fastest lap. */
 #classification-panel .classification-table tbody tr.fastest .classification-driver::after
 {
+    vertical-align: middle;
+    border-radius: 999px;
     content: 'FL';
 
+    padding: .05em .5em;
     margin-left: .6em;
-    padding: .05em .4em;
 
     background: var(--timing-purple);
     color: var(--text-color-dark);
 
-    font-size: .6em;
     font-weight: 800;
-    vertical-align: middle;
+    font-size: .6em;
 }
 
 #classification-panel .classification-table tbody tr.pit .classification-gap
@@ -631,16 +771,33 @@
 
 #classification-panel .classification-grid.dense .classification-table td
 {
-    padding-top: 0;
     padding-bottom: 0;
+    padding-top: 0;
 
     line-height: 1.1;
 }
 
+/* Large classes: the banner sheds its car count and tightens its diagonal cut. */
 #classification-panel .classification-grid.dense .classification-class-title
 {
-    padding-top: .35rem;
-    padding-bottom: .35rem;
+    padding: .3rem 1.6rem .3rem .7rem;
+    clip-path: polygon(0 0, 100% 0, calc(100% - .8rem) 100%, 0 100%);
+}
+
+#classification-panel .classification-grid.dense .classification-class-sub
+{
+    display: none;
+}
+
+#classification-panel .classification-grid.dense .classification-class-name
+{
+    font-size: 1em;
+}
+
+#classification-panel .classification-grid.dense .classification-class-fl
+{
+    padding-right: .7rem;
+    font-size: .6em;
 }
 
 #classification-panel .classification-grid.dense .classification-movement
@@ -684,11 +841,18 @@
     padding-bottom: .05em;
 }
 
+/* Narrow viewports: scale the panel down so the fixed gap and lap columns still fit. */
+@media (max-width: 1600px)
+{
+    #classification-panel
+    {
+        --classification-font-size: 1.1em;
+    }
+}
+
 #classification-panel .classification-empty
 {
-    padding: 1.5rem .75rem;
-
     color: var(--text-color-secondary);
-
+    padding: 1.5rem .75rem;
     text-align: center;
 }

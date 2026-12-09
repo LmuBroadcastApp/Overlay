@@ -5,57 +5,134 @@
 
     position: fixed;
 
-    font-size: var(--session-panel-font-size);
     width: var(--session-panel-width);
+    padding: 9px 12px 10px;
 
-    font-weight: bold;
+    font-size: var(--session-panel-font-size);
+    font-weight: var(--standings-panel-font-weight);
+
     color: var(--text-color-primary);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+
+    background: transparent;
+}
+
+/* Neutral light sweep along the top edge. Status colours stay on the sector flags. */
+#session-panel::before
+{
+    content: "";
+
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 2px;
+
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(90deg, var(--session-panel-accent-color), transparent 60%);
+
+    pointer-events: none;
 }
 
 #session-panel .session-container
 {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+}
+
+#session-panel .session-head
+{
+    gap: .6em;
 }
 
 #session-panel .session-time
 {
-    font-size: calc(var(--session-panel-font-size) + 0.5rem);
+    font-size: calc(var(--session-panel-font-size) + 0.55rem);
+    font-weight: 700;
+    letter-spacing: .03em;
+    line-height: 1;
+
+    font-variant-numeric: tabular-nums;
 }
 
 #session-panel .session-flag
 {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
+    display: flex;
+    gap: .3em;
+
+    margin-left: auto;
 }
 
 #session-panel .in-game-time
 {
     display: flex;
     align-items: center;
+
+    font-size: .8em;
+    letter-spacing: .06em;
+
+    color: rgba(255, 255, 255, 0.9);
+    font-variant-numeric: tabular-nums;
 }
 
-#session-panel .sector-flag
+#session-panel hr
 {
-    border: 1px solid yellow;
-    place-items: center;
+    height: 1px;
+    margin: 7px 0 8px;
 
-    margin-left: 5px;
-    display: grid;
+    border: 0;
+    background: linear-gradient(90deg, var(--surface-divider), rgba(255, 255, 255, 0.05));
+}
 
-    aspect-ratio: 1;
-    padding: 0.5rem;
-
-    font-size: 0.85rem;
-    font-weight: 500;
-
-    background: rgba(255, 250, 0, 0.08);
-    color: yellow;
+#session-panel .session-meta
+{
+    gap: .6em;
 }
 
 #session-panel .session-track
 {
+    flex: 1;
+    min-width: 0;
+
+    font-size: .78em;
+    letter-spacing: .04em;
+
+    color: rgba(255, 255, 255, 0.82);
+
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
+}
+
+#session-panel .session-name
+{
+    flex: none;
+
+    font-size: .66em;
+    font-weight: 700;
+    letter-spacing: .14em;
+
+    color: var(--text-color-secondary);
+
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+#session-panel .sector-flag
+{
+    padding: .12em .45em;
+
+    border: 1px solid rgba(236, 204, 104, 0.65);
+    border-radius: 4px;
+    background: rgba(236, 204, 104, 0.20);
+
+    font-size: .68em;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.25;
+
+    color: var(--timing-yellow);
+
+    box-shadow: 0 0 8px rgba(236, 204, 104, 0.20);
 }
