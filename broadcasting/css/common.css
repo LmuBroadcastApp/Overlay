@@ -59,7 +59,7 @@
     --standings-panel-position-top: 8.0rem;                                             /** Position from the top of the screen */
 
     --standings-panel-font-weight: 600;                                                 /** How bold the font will be seen */
-    --standings-panel-font-size: 1em;                                                   /** General font size of the panel */
+    --standings-panel-font-size: 1rem;                                                  /** General font size of the panel */
 
     --standings-panel-primary-color: var(--surface-color);                              /** Vehicle position, driver/team, number, icon */
     --standings-panel-secondary-color: var(--surface-color-alt);                        /** Vehicle gap and right column */
@@ -87,12 +87,12 @@
     --session-panel-width: calc(var(--standings-panel-col-02-width) + var(--standings-panel-col-03-width) + var(--standings-panel-col-04-width) + var(--standings-panel-col-05-width) + var(--standings-panel-col-06-width));
     --session-panel-position-left: calc(var(--standings-panel-position-left) + var(--standings-panel-col-01-width));
     --session-panel-position-top: 1.0rem;                                              /** Position from the top of the screen */
-    --session-panel-font-size: 1em;                                                    /** General font size of the panel */
+    --session-panel-font-size: 1rem;                                                   /** General font size of the panel */
     --session-panel-accent-color: rgba(255, 255, 255, 0.70);                            /** Neutral accent sweep along the card's top edge, never a status colour */
 
     /** Driver panel */
     --driver-panel-width: 400px;                                                        /** Minimum width of the panel (it will expand if the driver name is too long) */
-    --driver-panel-font-size: 1em;                                                      /** General font size of the panel */
+    --driver-panel-font-size: 1rem;                                                     /** General font size of the panel */
     --driver-panel-position-right: 1.0rem;                                              /** Position from the right of the screen */
     --driver-panel-position-bottom: 1.0rem;                                             /** Position from the bottom of the screen */
     --driver-panel-background-color: rgba(14, 17, 24, 0.88);                            /** Panel general background */
@@ -106,7 +106,7 @@
     --weather-panel-position-right: 1.0rem;                                             /** Position from the right of the screen */
     --weather-panel-position-top: 1.0rem;                                               /** Position from the top of the screen */
     --weather-panel-img-width: 24px;                                                    /** Width of each item (icon, time, temperature) */
-    --weather-panel-font-size: 1em;                                                     /** General font size of the panel */
+    --weather-panel-font-size: 1rem;                                                    /** General font size of the panel */
     --weather-panel-accent-color: var(--progress-bar-color);                            /** Forecast accent, shared with the rain-chance progress bar */
 
     /** Map panel */
@@ -121,14 +121,14 @@
     --battle-panel-position-bottom: 1rem;                                               /** Position from the bottom of the screen */
     --battle-panel-position-left: 45rem;                                                /** Position from the left of the screen */
     --battle-panel-font-weight: 600;                                                    /** How bold the font will be seen */
-    --battle-panel-font-size: 1em;                                                      /** General font size of the panel */
+    --battle-panel-font-size: 1rem;                                                     /** General font size of the panel */
     --battle-panel-width: 500px;                                                        /** Width of the panel in pixels */
     --battle-panel-logo-min-width: 24px;                                                /** Min width for the logo column */
 
     /** Notification */
     --notification-panel-position-left: 50rem;                                          /** Position from the left of the screen */
     --notification-panel-position-top: 1rem;                                            /** Position from the top of the screen */
-    --notification-panel-font-size: 1em;                                                /** General font size of the panel */
+    --notification-panel-font-size: 1rem;                                               /** General font size of the panel */
     --notification-panel-width: 400px;                                                  /** Minimum width of the panel */
 
     /** Telemetry */
@@ -194,7 +194,7 @@
 
     /** Classification (fullscreen) */
     --classification-font-size: 1.5em;                                                  /** General font size of the panel */
-    --classification-scrim-color: rgba(0, 0, 0, 0.30);                                  /** Flat wash over the whole window, the same scrim the starting grid uses */
+    --classification-scrim-color: rgba(0, 0, 0, 0.30);                                /** Flat wash over the whole window, the same scrim the starting grid uses */
     --classification-header-height: 5rem;                                               /** Height of the title bar at the top */
     --classification-header-bg: linear-gradient(90deg, rgba(14, 17, 24, 0.95) 0%, rgba(14, 17, 24, 0.88) 60%, rgba(14, 17, 24, 0.60) 100%);  /** Gradient behind the title bar */
     --classification-panel-bg: var(--surface-color);                                    /** Background of each class column */
@@ -217,7 +217,7 @@ img
 body
 {
     font-family: 'Titillium Web', 'FiraCode Nerd Font', 'sans-serif';
-    font-size: 1em;
+    font-size: 1rem;
 
     padding: 0;
     margin: 0;
