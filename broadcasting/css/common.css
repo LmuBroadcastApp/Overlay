@@ -125,6 +125,11 @@
     --battle-panel-width: 500px;                                                        /** Width of the panel in pixels */
     --battle-panel-logo-min-width: 24px;                                                /** Min width for the logo column */
 
+    /** Damage panel */
+    --damage-panel-position-right: calc(var(--driver-panel-width) + 2rem);              /** Position from the right of the screen, left of the driver card */
+    --damage-panel-position-bottom: 1rem;                                               /** Position from the bottom of the screen */
+    --damage-panel-width: 128px;                                                        /** Width of the panel in pixels */
+
     /** Notification */
     --notification-panel-position-left: 50rem;                                          /** Position from the left of the screen */
     --notification-panel-position-top: 1rem;                                            /** Position from the top of the screen */

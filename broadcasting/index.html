@@ -19,6 +19,7 @@
         <link rel="stylesheet" href="css/weather.css"/>
         <link rel="stylesheet" href="css/driver.css"/>
         <link rel="stylesheet" href="css/battle.css"/>
+        <link rel="stylesheet" href="css/damage.css"/>
         <link rel="stylesheet" href="css/tower.css"/>
         <link rel="stylesheet" href="css/map.css"/>
 
@@ -37,15 +38,16 @@
         <script src="js/utils/sectors.js"></script>
         <script src="js/utils/vdom.js"></script>
 
-        <script src="js/panels/telemetry.js"></script>
+        <script src="js/panels/classification.js"></script>
         <script src="js/panels/starting_grid.js"></script>
+        <script src="js/panels/telemetry.js"></script>
         <script src="js/panels/session.js"></script>
         <script src="js/panels/weather.js"></script>
         <script src="js/panels/battle.js"></script>
         <script src="js/panels/driver.js"></script>
+        <script src="js/panels/damage.js"></script>
         <script src="js/panels/tower.js"></script>
         <script src="js/panels/map.js"></script>
-        <script src="js/panels/classification.js"></script>
 
         <script src="js/main.js"></script>
         <script src="js/utils/mock.js"></script>
@@ -99,6 +101,10 @@
             <canvas id="track-map-panel" aria-label="Track map"></canvas>
             <section id="tower-panel" aria-label="Standings"></section>
             <section id="battle-panel" aria-label="Battle"></section>
+
+            <section id="damage-panel" aria-label="Focused car damage">
+                <div class="damage-panel-vehicle" aria-hidden="true"></div>
+            </section>
 
             <section id="weather-panel" aria-label="Weather forecast">
                 <table class="weather-panel-forecast">

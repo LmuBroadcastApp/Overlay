@@ -120,6 +120,7 @@
             map:      { enabled: true, position_right: '1rem', position_top: '30rem' },
             replay:   { enabled: true, position_left: '1rem', position_top: '1rem' },
             relative: { enabled: true, position_bottom: '1rem', position_left: '1rem', font_weight: 550, font_size: '1em', panel_width: '500px' },
+            damage:   { enabled: true, position_right: 'calc(var(--driver-panel-width) + 2rem)', position_bottom: '1rem', width: '128px' },
             notifications:
             {
                 enabled: true,
@@ -292,6 +293,10 @@
             impact: { et: 0, points: 0 },
             cut_points: 0,
             damage: cfg.damage || 0,
+            damage_aero: cfg.damage_aero || 0,
+            damage_suspension: cfg.damage_suspension || 0,
+            damage_brakes: cfg.damage_brakes || 0,
+            damage_levels: cfg.damage_levels || [0, 0, 0, 0, 0, 0, 0, 0],
 
             tire_compound: cfg.tires || ['Medium', 'Medium', 'Medium', 'Medium'],
 
@@ -432,7 +437,7 @@
             makeCar({ slot_id:  7, number: '9',  driver: 'Mathias Beche',       team: 'Proton Competition',         vehicle_class: 'LMP2', manufacturer: 'Oreca',    lapTime: 97.7, spline: 0.22, qualy_position_class: 2, fuel:  8, damage:  0.0 }),
             makeCar({ slot_id:  8, number: '35', driver: 'Paul-Loup Chatin',    team: 'Alpine Endurance Team',      vehicle_class: 'LMP2', manufacturer: 'Alpine',   lapTime: 98.1, spline: 0.15, qualy_position_class: 4, fuel: 52, damage: 12.3, in_pits: true, drive_through: 1, stop_and_go: 1 }),
 
-            makeCar({ slot_id:  9, number: '92', driver: 'Michael Christensen', team: 'Manthey EMA',                vehicle_class: 'GT3', manufacturer: 'Porsche',  lapTime: 105.0, spline: 0.080, qualy_position_class: 2, ve: 61, damage: 0.0, drive_through: 1, focus: true }),
+            makeCar({ slot_id:  9, number: '92', driver: 'Michael Christensen', team: 'Manthey EMA',                vehicle_class: 'GT3', manufacturer: 'Porsche',  lapTime: 105.0, spline: 0.080, qualy_position_class: 2, ve: 61, damage: 25.0, damage_levels: [1, 0, 2, 0, 1, 0, 0, 0], damage_aero: 18.5, damage_suspension: 32.0, damage_brakes: 6.2, drive_through: 1, focus: true }),
             makeCar({ slot_id: 10, number: '81', driver: 'Charlie Eastwood',    team: 'TF Sport',                   vehicle_class: 'GT3', manufacturer: 'Corvette', lapTime: 105.2, spline: 0.086, qualy_position_class: 1, ve: 44, damage: 1.5 }),
             makeCar({ slot_id: 11, number: '59', driver: 'James Cottingham',    team: 'United Autosports',          vehicle_class: 'GT3', manufacturer: 'McLaren',  lapTime: 105.5, spline: 0.072, qualy_position_class: 4, ve: 29, damage: 0.0, tires: ['Soft', 'Soft', 'Medium', 'Medium'] }),
             makeCar({ slot_id: 12, number: '87', driver: 'Jose Maria Lopez',    team: 'Akkodis ASP Team',           vehicle_class: 'GT3', manufacturer: 'Lexus',    lapTime: 105.9, spline: 0.030, qualy_position_class: 3, ve: 74, damage: 0.0 })

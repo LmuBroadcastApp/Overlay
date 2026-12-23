@@ -17,7 +17,8 @@ let g_PanelEnabled =
     relative: true,
     telemetry: true,
     notifications: true,
-    grid: true
+    grid: true,
+    damage: true
 };
 
 /**
@@ -136,6 +137,7 @@ function ApplyPanelVisibility()
     $("#session-panel").showIf(show && g_PanelEnabled.session);
     $("#weather-panel").showIf(show && g_PanelEnabled.weather);
     $("#track-map-panel").showIf(show && g_PanelEnabled.map);
+    $("#damage-panel").showIf(show && g_PanelEnabled.damage);
 
     $("#driver-panel").showIf(show && (showDriverInfo || showTelemetry));
     $("#telemetry-panel").showIf(showTelemetry);
@@ -167,15 +169,15 @@ function ToggleOverlayByReplay(stateManager)
 }
 
 /**
- * Applies a starting grid setting to a CSS variable, leaving the stylesheet default in place
+ * Applies an overlay setting to a CSS variable, leaving the stylesheet default in place
  * when the backend does not send the value, so an older settings payload cannot blank the
- * grid layout by writing an invalid length.
+ * layout by writing an invalid length.
  *
  * @param {CSSStyleDeclaration} root Document root element style.
  * @param {string} name CSS custom property name.
  * @param {*} value Value received from the backend, or undefined when it is absent.
  */
-function SetGridStyleVariable(root, name, value)
+function SetStyleVariable(root, name, value)
 {
     if (value === undefined || value === null || value === "") return;
 
@@ -293,18 +295,24 @@ function UpdateOverlaySettings(settings)
 
     // starting grid
     g_PanelEnabled.grid = settings.grid?.enabled !== false;
-    SetGridStyleVariable(root, '--starting-grid-font-size', settings.grid?.font_size);
-    SetGridStyleVariable(root, '--starting-grid-entry-width', settings.grid?.entry_width);
-    SetGridStyleVariable(root, '--starting-grid-entry-height', settings.grid?.entry_height);
-    SetGridStyleVariable(root, '--starting-grid-number-width', settings.grid?.number_width);
-    SetGridStyleVariable(root, '--starting-grid-row-gap', settings.grid?.row_gap);
-    SetGridStyleVariable(root, '--starting-grid-column-gap', settings.grid?.column_gap);
-    SetGridStyleVariable(root, '--starting-grid-logo-height', settings.grid?.logo_height);
-    SetGridStyleVariable(root, '--starting-grid-stagger', settings.grid?.stagger);
-    SetGridStyleVariable(root, '--starting-grid-card-color', settings.grid?.card_color);
-    SetGridStyleVariable(root, '--starting-grid-accent-color', settings.grid?.accent_color);
-    SetGridStyleVariable(root, '--starting-grid-secondary-color', settings.grid?.secondary_color);
-    SetGridStyleVariable(root, '--starting-grid-text-color', settings.grid?.text_color);
+    SetStyleVariable(root, '--starting-grid-font-size', settings.grid?.font_size);
+    SetStyleVariable(root, '--starting-grid-entry-width', settings.grid?.entry_width);
+    SetStyleVariable(root, '--starting-grid-entry-height', settings.grid?.entry_height);
+    SetStyleVariable(root, '--starting-grid-number-width', settings.grid?.number_width);
+    SetStyleVariable(root, '--starting-grid-row-gap', settings.grid?.row_gap);
+    SetStyleVariable(root, '--starting-grid-column-gap', settings.grid?.column_gap);
+    SetStyleVariable(root, '--starting-grid-logo-height', settings.grid?.logo_height);
+    SetStyleVariable(root, '--starting-grid-stagger', settings.grid?.stagger);
+    SetStyleVariable(root, '--starting-grid-card-color', settings.grid?.card_color);
+    SetStyleVariable(root, '--starting-grid-accent-color', settings.grid?.accent_color);
+    SetStyleVariable(root, '--starting-grid-secondary-color', settings.grid?.secondary_color);
+    SetStyleVariable(root, '--starting-grid-text-color', settings.grid?.text_color);
+
+    // damage panel
+    g_PanelEnabled.damage = settings.damage?.enabled !== false;
+    SetStyleVariable(root, '--damage-panel-position-right', settings.damage?.position_right);
+    SetStyleVariable(root, '--damage-panel-position-bottom', settings.damage?.position_bottom);
+    SetStyleVariable(root, '--damage-panel-width', settings.damage?.width);
 
     ApplyPanelVisibility();
 }
@@ -358,6 +366,7 @@ panelRegistry.register('map', TrackMapPanel, '#track-map-panel');
 panelRegistry.register('session', SessionPanel, '#session-panel');
 panelRegistry.register('weather', WeatherPanel, '#weather-panel');
 panelRegistry.register('telemetry', TelemetryPanel, '#telemetry-panel');
+panelRegistry.register('damage', DamagePanel, '#damage-panel');
 panelRegistry.register('grid', StartingGridPanel, '#starting-grid-panel');
 panelRegistry.register('classification', ClassificationPanel, '#classification-panel');
 
@@ -447,6 +456,12 @@ function RegisterDraggablePanels()
     [
         { varName: '--battle-panel-position-left', property: 'left' },
         { varName: '--battle-panel-position-bottom', property: 'bottom', invert: true }
+    ]);
+
+    draggable.register('#damage-panel',
+    [
+        { varName: '--damage-panel-position-right', property: 'right', invert: true },
+        { varName: '--damage-panel-position-bottom', property: 'bottom', invert: true }
     ]);
 
     draggable.register('#notification-container',

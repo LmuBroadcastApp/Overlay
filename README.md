@@ -57,6 +57,7 @@ The broadcasting and livetiming pages connect to `ws://<host>:<port>` using the 
 | **Session** | Track and session name, remaining time, in-game time, per-sector yellow flags |
 | **Weather** | Current conditions plus short-term forecast: track/air temperature, rain chance, grip, wind |
 | **Track map** | Circuit outline, pit lane, car markers, yellow warning zones for off-track or abnormally slow cars |
+| **Damage** | Focused car damage on a GT3 vehicle template with severity-coloured aero, body, suspension and brake regions |
 | **Notifications** | Race winner, fastest lap, penalties, track limits, incidents and possible best lap |
 | **Starting grid** | Fullscreen staggered grid from the qualifying order, paged by time or rows, with car images, class and lap time |
 | **Live classification** | Fullscreen field grouped by vehicle class with position, laps, gap and position change |
