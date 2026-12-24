@@ -125,21 +125,16 @@
     --battle-panel-width: 500px;                                                        /** Width of the panel in pixels */
     --battle-panel-logo-min-width: 24px;                                                /** Min width for the logo column */
 
-    /** Damage panel */
-    --damage-panel-position-right: calc(var(--driver-panel-width) + 2rem);              /** Position from the right of the screen, left of the driver card */
-    --damage-panel-position-bottom: 1rem;                                               /** Position from the bottom of the screen */
-    --damage-panel-width: 128px;                                                        /** Width of the panel in pixels */
-
     /** Notification */
     --notification-panel-position-left: 50rem;                                          /** Position from the left of the screen */
     --notification-panel-position-top: 1rem;                                            /** Position from the top of the screen */
     --notification-panel-font-size: 1rem;                                               /** General font size of the panel */
     --notification-panel-width: 400px;                                                  /** Minimum width of the panel */
 
-    /** Telemetry */
-    --telemetry-gauge-size: 60px;                                                       /** Width and height of the gauges */
-    --telemetry-text-scale: calc(var(--telemetry-gauge-size) * 0.35);                   /** */
-    --telemetry-unit-scale: calc(var(--telemetry-gauge-size) * 0.15);                   /** */
+    /** Focused-car HUD (telemetry + damage) */
+    --hud-panel-position-right: 1rem;                                                   /** Position from the right of the screen */
+    --hud-panel-position-bottom: 7.5rem;                                                /** Position from the bottom of the screen, above the driver card */
+    --hud-panel-width: 720px;                                                           /** Width of the panel in pixels */
 
     /** Starting grid (fullscreen) */
     --starting-grid-font-size: 1.4rem;                                                  /** General font size of the panel */

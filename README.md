@@ -10,7 +10,7 @@ This project is plain HTML, CSS and JavaScript — there is no build step, no bu
 
 | Page | URL | Purpose |
 |------|-----|---------|
-| **Broadcasting** | `http://localhost:6432/broadcasting/index.html` | Full stream overlay: standings tower, focused driver, telemetry, battle, session, weather, track map, notifications, starting grid and live classification |
+| **Broadcasting** | `http://localhost:6432/broadcasting/index.html` | Full stream overlay: standings tower, focused driver and HUD, battle, session, weather, track map, notifications, starting grid and live classification |
 | **Driving** | `http://localhost:6432/driving/index.html` | Driver-focused overlay: input telemetry, pit-stop estimation, damage, weather and track map |
 | **Livetiming** | `http://localhost:6432/livetiming/index.html` | Full-page live timing for a second screen or browser: session header, complete standings table and track map |
 
@@ -39,7 +39,7 @@ LMUBroadcastApp  ── HTTP :6432 ──► these pages
 | `session` | Track, session type and timing, weather, flags, camera/focus info, replay state |
 | `trackmap` | Track outline, pit lane, sector markers and map size |
 | `pitStopEstimation` | Per-service pit-stop time breakdown |
-| `overlay_controls` | Operator switches: focus panel, animation speeds, grid/classification visibility, tower options |
+| `overlay_controls` | Operator switches: animation speeds, grid/classification visibility, tower options |
 | `overlay_settings` | Persisted panel enable flags, positions, colours, typography and scales |
 
 The broadcasting and livetiming pages connect to `ws://<host>:<port>` using the same host and port they were served from. The driving page accepts an optional `?port=` query parameter to override it.
@@ -53,11 +53,10 @@ The broadcasting and livetiming pages connect to `ws://<host>:<port>` using the 
 | **Tower** | Standings with class splits, gaps (leader or ahead), sectors, position gain/loss, optional pit stops, energy/fuel, tires, best/last lap and damage. Can hide DNF entries. |
 | **Battle** | Nearby cars around the focused vehicle while a battle is active |
 | **Driver** | Focused driver card with position, name/team, number, class, last/best lap |
-| **Telemetry** | Speed and RPM gauges, gear, throttle/brake bars, last/best lap, intervals, delta, energy, sector times and mini-sectors, tire age |
+| **HUD** | Focused car telemetry and damage in one racing-game style cluster: speed, gear, RPM shift lights, throttle/brake, last/best lap, intervals, delta, energy, sector times and mini-sectors, tire age, plus a severity-coloured GT3 vehicle damage template |
 | **Session** | Track and session name, remaining time, in-game time, per-sector yellow flags |
 | **Weather** | Current conditions plus short-term forecast: track/air temperature, rain chance, grip, wind |
 | **Track map** | Circuit outline, pit lane, car markers, yellow warning zones for off-track or abnormally slow cars |
-| **Damage** | Focused car damage on a GT3 vehicle template with severity-coloured aero, body, suspension and brake regions |
 | **Notifications** | Race winner, fastest lap, penalties, track limits, incidents and possible best lap |
 | **Starting grid** | Fullscreen staggered grid from the qualifying order, paged by time or rows, with car images, class and lap time |
 | **Live classification** | Fullscreen field grouped by vehicle class with position, laps, gap and position change |
@@ -117,7 +116,7 @@ LMUBroadcasOverlay/
 │   └── js/
 │       ├── main.js        # WebSocket wiring, visibility rules, panel registration
 │       ├── notifications/ # Notification controller and display
-│       ├── panels/        # tower, battle, driver, telemetry, session, weather, map,
+│       ├── panels/        # tower, battle, driver, hud, session, weather, map,
 │       │                  # starting_grid, classification
 │       └── utils/         # standings, sectors, virtual DOM, mock data
 ├── driving/               # Driver-focused overlay

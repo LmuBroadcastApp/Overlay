@@ -26,11 +26,6 @@ class DriverPanel
         this.stateManager.subscribe(this.handleStateChange.bind(this));
         this.vehicle = null;
         this.standings = null;
-
-        const speedValue = document.getElementById('speedValue');
-        const gearLabel = document.getElementById('gearLabel');
-        const throttleFill = document.getElementById('throttleFill');
-        const brakeFill = document.getElementById('brakeFill');
     }
 
     /**

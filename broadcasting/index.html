@@ -14,18 +14,16 @@
         <link rel="stylesheet" href="css/starting_grid.css"/>
         <link rel="stylesheet" href="css/classification.css"/>
 
-        <link rel="stylesheet" href="css/telemetry.css"/>
+        <link rel="stylesheet" href="css/hud.css"/>
         <link rel="stylesheet" href="css/session.css"/>
         <link rel="stylesheet" href="css/weather.css"/>
         <link rel="stylesheet" href="css/driver.css"/>
         <link rel="stylesheet" href="css/battle.css"/>
-        <link rel="stylesheet" href="css/damage.css"/>
         <link rel="stylesheet" href="css/tower.css"/>
         <link rel="stylesheet" href="css/map.css"/>
 
         <script src="../shared/js/websocket.js"></script>
         <script src="../shared/libs/jquery.js"></script>
-        <script src="../shared/libs/chart.js"></script>
 
         <script src="../shared/js/draggable.js"></script>
         <script src="../shared/js/registry.js"></script>
@@ -40,12 +38,11 @@
 
         <script src="js/panels/classification.js"></script>
         <script src="js/panels/starting_grid.js"></script>
-        <script src="js/panels/telemetry.js"></script>
+        <script src="js/panels/hud.js"></script>
         <script src="js/panels/session.js"></script>
         <script src="js/panels/weather.js"></script>
         <script src="js/panels/battle.js"></script>
         <script src="js/panels/driver.js"></script>
-        <script src="js/panels/damage.js"></script>
         <script src="js/panels/tower.js"></script>
         <script src="js/panels/map.js"></script>
 
@@ -102,8 +99,130 @@
             <section id="tower-panel" aria-label="Standings"></section>
             <section id="battle-panel" aria-label="Battle"></section>
 
-            <section id="damage-panel" aria-label="Focused car damage">
-                <div class="damage-panel-vehicle" aria-hidden="true"></div>
+            <section id="hud-panel" aria-label="Focused car telemetry and damage">
+                <div class="hud-telemetry">
+                    <header class="hud-header">
+                        <span class="hud-class-badge"></span>
+                        <span class="hud-driver-name"></span>
+                        <span class="hud-car-number"></span>
+                        <span class="hud-header-spacer"></span>
+                        <div class="tyre-box">
+                            <div class="tyre-icon"></div>
+                            <div class="tyre-age-wrap">
+                                <span class="tyre-age">0</span>
+                                <span class="tyre-age-label">LAPS</span>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="hud-rpm-strip" aria-hidden="true">
+                        <span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span><span class="hud-rpm-seg"></span>
+                    </div>
+                    <div class="hud-body">
+                        <div class="hud-cluster">
+                            <div class="hud-speedo">
+                                <span class="hud-speed-value">0</span>
+                                <span class="hud-speed-unit">KM/H</span>
+                            </div>
+                            <div class="hud-gear-box">
+                                <span class="hud-gear-label">N</span>
+                                <span class="hud-rpm-number">0</span>
+                            </div>
+                            <div class="hud-pedals">
+                                <div class="hud-pedal">
+                                    <span class="hud-pedal-value throttle-value">0</span>
+                                    <div class="hud-pedal-track">
+                                        <div class="hud-pedal-fill throttle"></div>
+                                    </div>
+                                    <span class="hud-pedal-label">THR</span>
+                                </div>
+                                <div class="hud-pedal">
+                                    <span class="hud-pedal-value brake-value">0</span>
+                                    <div class="hud-pedal-track">
+                                        <div class="hud-pedal-fill brake"></div>
+                                    </div>
+                                    <span class="hud-pedal-label">BRK</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hud-timing">
+                            <div class="hud-times">
+                                <div class="hud-time-cell">
+                                    <span class="hud-label">LAST</span>
+                                    <span class="hud-time last-lap-time"></span>
+                                </div>
+                                <div class="hud-time-cell">
+                                    <span class="hud-label">INT</span>
+                                    <span class="hud-gap gap-to-next"></span>
+                                </div>
+                                <div class="hud-time-cell">
+                                    <span class="hud-label">BEST</span>
+                                    <span class="hud-time best-lap-time"></span>
+                                </div>
+                                <div class="hud-time-cell">
+                                    <span class="hud-label">LDR</span>
+                                    <span class="hud-gap gap-to-ldr"></span>
+                                </div>
+                            </div>
+                            <div class="hud-live-row">
+                                <div class="hud-delta-wrap">
+                                    <span class="hud-label">DELTA</span>
+                                    <span class="hud-delta">-.---</span>
+                                </div>
+                                <div class="hud-energy-wrap">
+                                    <span class="hud-label energy-label">NRG</span>
+                                    <div class="hud-energy-bar">
+                                        <div class="hud-energy-fill"></div>
+                                    </div>
+                                    <span class="hud-energy-value">-</span>
+                                </div>
+                            </div>
+                            <div class="hud-sectors">
+                                <div class="hud-sector">
+                                    <div class="hud-sector-time current-sector-1-time"></div>
+                                    <div class="mini-sectors">
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                    </div>
+                                    <div class="hud-sector-best best-sector-1-time"></div>
+                                </div>
+                                <div class="hud-sector">
+                                    <div class="hud-sector-time current-sector-2-time"></div>
+                                    <div class="mini-sectors">
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                    </div>
+                                    <div class="hud-sector-best best-sector-2-time"></div>
+                                </div>
+                                <div class="hud-sector">
+                                    <div class="hud-sector-time current-sector-3-time"></div>
+                                    <div class="mini-sectors">
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                        <div class="mini-block inactive"></div>
+                                    </div>
+                                    <div class="hud-sector-best best-sector-3-time"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <aside class="hud-damage" aria-label="Vehicle damage">
+                    <div class="hud-damage-title">DAMAGE</div>
+                    <div class="hud-damage-body">
+                        <div class="hud-damage-vehicle" aria-hidden="true"></div>
+                    </div>
+                </aside>
             </section>
 
             <section id="weather-panel" aria-label="Weather forecast">
@@ -128,115 +247,6 @@
             </section>
 
             <section id="driver-panel" aria-label="Focused driver">
-                <div id="telemetry-panel">
-                    <div id="gauges-panel">
-                        <div id="gauges">
-                            <div class="gauge">
-                                <canvas id="speedChart"></canvas>
-                                <div class="speed-label">
-                                    <div id="speedValue">0</div>
-                                    <div id="speedUnit">km/h</div>
-                                </div>
-                            </div>
-                            <div class="gauge">
-                                <canvas id="rpmChart"></canvas>
-                                <div class="rpm-label" id="gearLabel">N</div>
-                                <div class="rpm-bottom" id="rpmNumber">0</div>
-                            </div>
-                        </div>
-                        <div id="inputs">
-                            <div class="input-row">
-                                <span class="input-label">T</span>
-                                <div class="bar"><div id="throttleFill" class="fill"></div></div>
-                                <span class="input-value" id="throttleValue">0</span>
-                            </div>
-                            <div class="input-row">
-                                <span class="input-label">B</span>
-                                <div class="bar"><div id="brakeFill" class="fill"></div></div>
-                                <span class="input-value" id="brakeValue">0</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="timing-tower">
-                        <div class="times-section">
-                            <div class="time-row">
-                                <div class="time-block">
-                                    <span class="time-label">LAST</span>
-                                    <span class="time-val last-lap-time"></span>
-                                </div>
-                                <div class="time-block">
-                                    <span class="time-label">INT</span>
-                                    <span class="time-val gap-to-next"></span>
-                                </div>
-                            </div>
-                            <div class="time-row driver-name-row">
-                                <span class="telemetry-driver-name"></span>
-                            </div>
-                            <div class="time-row">
-                                <div class="time-block">
-                                    <span class="time-label">BEST</span>
-                                    <span class="time-val best-lap-time"></span>
-                                </div>
-                                <div class="time-block">
-                                    <span class="time-label">LDR</span>
-                                    <span class="time-val gap-to-ldr"></span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="delta-section">
-                            <div class="delta-row">
-                                <span class="delta-label">DELTA</span>
-                                <span class="delta-value">-.---</span>
-                            </div>
-                            <div class="delta-row">
-                                <span class="energy-label">NRG</span>
-                                <span class="energy-value">-</span>
-                            </div>
-                        </div>
-                        <div class="sectors-section">
-                            <div class="sector-column">
-                                <div class="sector-time current-sector-1-time"></div>
-                                <div class="mini-sectors">
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                </div>
-                                <div class="best-time best-sector-1-time"></div>
-                            </div>
-                            <div class="sector-column">
-                                <div class="sector-time current-sector-2-time"></div>
-                                <div class="mini-sectors">
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                </div>
-                                <div class="best-time best-sector-2-time"></div>
-                            </div>
-                            <div class="sector-column">
-                                <div class="sector-time current-sector-3-time"></div>
-                                <div class="mini-sectors">
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                    <div class="mini-block inactive"></div>
-                                </div>
-                                <div class="best-time best-sector-3-time"></div>
-                            </div>
-                        </div>
-                        <div class="tyre-box">
-                            <div class="tyre-icon"></div>
-                            <div class="tyre-age"></div>
-                        </div>
-                    </div>
-                </div>
                 <table id="driver-info">
                     <tbody>
                         <tr>

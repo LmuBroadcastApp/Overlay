@@ -15,10 +15,9 @@ let g_PanelEnabled =
     map: true,
     replay: true,
     relative: true,
-    telemetry: true,
+    hud: true,
     notifications: true,
-    grid: true,
-    damage: true
+    grid: true
 };
 
 /**
@@ -50,31 +49,6 @@ $.fn.visibleIf = function(condition)
 function SetExclusiveOverlay(name)
 {
     stateManager.setState('overlay_exclusive', name);
-}
-
-/**
- * Resolves which of the focused-car panels (driver info table, telemetry) should be visible.
- *
- * `overlay_controls.focus_panel` ('driver', 'telemetry' or 'both') decides which of them are shown.
- * Older backends that do not send it keep the previous behaviour: driver info only.
- *
- * @param {Object} controls Overlay controls payload.
- * @returns {{driver: boolean, telemetry: boolean}} Visibility of each focused-car panel.
- */
-function GetFocusPanels(controls)
-{
-    let mode = controls?.focus_panel?.toLowerCase?.();
-
-    if (mode === 'both')
-    {
-        return { driver: true, telemetry: true };
-    }
-    if (mode === 'driver' || mode === 'telemetry')
-    {
-        return { driver: mode === 'driver', telemetry: mode === 'telemetry' };
-    }
-
-    return { driver: true, telemetry: false };
 }
 
 /**
@@ -128,19 +102,16 @@ function ApplyPanelVisibility()
         && !classification;
     let show = !g_ReplayActive && !grid && !classification;
 
-    let focus = GetFocusPanels(controls);
-    let showDriverInfo = focus.driver && g_PanelEnabled.driver;
-    let showTelemetry = focus.telemetry && g_PanelEnabled.telemetry;
+    let showDriverInfo = g_PanelEnabled.driver;
+    let showHud = g_PanelEnabled.hud;
 
     $("#tower-panel").showIf(show && g_PanelEnabled.standings);
     $("#battle-panel").showIf(show && g_PanelEnabled.relative);
     $("#session-panel").showIf(show && g_PanelEnabled.session);
     $("#weather-panel").showIf(show && g_PanelEnabled.weather);
     $("#track-map-panel").showIf(show && g_PanelEnabled.map);
-    $("#damage-panel").showIf(show && g_PanelEnabled.damage);
-
-    $("#driver-panel").showIf(show && (showDriverInfo || showTelemetry));
-    $("#telemetry-panel").showIf(showTelemetry);
+    $("#hud-panel").showIf(show && showHud);
+    $("#driver-panel").showIf(show && showDriverInfo);
     $("#driver-info").showIf(showDriverInfo);
 
     $("#notification-container").visibleIf(show && g_PanelEnabled.notifications);
@@ -289,9 +260,11 @@ function UpdateOverlaySettings(settings)
     root.style.setProperty('--notification-panel-font-size', settings.notifications.font_size);
     root.style.setProperty('--notification-panel-width', settings.notifications.panel_width);
 
-    // telemetry
-    g_PanelEnabled.telemetry = settings.telemetry?.enabled !== false;
-    root.style.setProperty('--telemetry-gauge-size', settings.telemetry.gauge_size);
+    // focused-car HUD (telemetry + damage)
+    g_PanelEnabled.hud = settings.hud?.enabled !== false;
+    SetStyleVariable(root, '--hud-panel-position-right', settings.hud?.position_right);
+    SetStyleVariable(root, '--hud-panel-position-bottom', settings.hud?.position_bottom);
+    SetStyleVariable(root, '--hud-panel-width', settings.hud?.width);
 
     // starting grid
     g_PanelEnabled.grid = settings.grid?.enabled !== false;
@@ -307,12 +280,6 @@ function UpdateOverlaySettings(settings)
     SetStyleVariable(root, '--starting-grid-accent-color', settings.grid?.accent_color);
     SetStyleVariable(root, '--starting-grid-secondary-color', settings.grid?.secondary_color);
     SetStyleVariable(root, '--starting-grid-text-color', settings.grid?.text_color);
-
-    // damage panel
-    g_PanelEnabled.damage = settings.damage?.enabled !== false;
-    SetStyleVariable(root, '--damage-panel-position-right', settings.damage?.position_right);
-    SetStyleVariable(root, '--damage-panel-position-bottom', settings.damage?.position_bottom);
-    SetStyleVariable(root, '--damage-panel-width', settings.damage?.width);
 
     ApplyPanelVisibility();
 }
@@ -365,8 +332,7 @@ panelRegistry.register('driver', DriverPanel, '#driver-panel');
 panelRegistry.register('map', TrackMapPanel, '#track-map-panel');
 panelRegistry.register('session', SessionPanel, '#session-panel');
 panelRegistry.register('weather', WeatherPanel, '#weather-panel');
-panelRegistry.register('telemetry', TelemetryPanel, '#telemetry-panel');
-panelRegistry.register('damage', DamagePanel, '#damage-panel');
+panelRegistry.register('hud', HudPanel, '#hud-panel');
 panelRegistry.register('grid', StartingGridPanel, '#starting-grid-panel');
 panelRegistry.register('classification', ClassificationPanel, '#classification-panel');
 
@@ -458,10 +424,10 @@ function RegisterDraggablePanels()
         { varName: '--battle-panel-position-bottom', property: 'bottom', invert: true }
     ]);
 
-    draggable.register('#damage-panel',
+    draggable.register('#hud-panel',
     [
-        { varName: '--damage-panel-position-right', property: 'right', invert: true },
-        { varName: '--damage-panel-position-bottom', property: 'bottom', invert: true }
+        { varName: '--hud-panel-position-right', property: 'right', invert: true },
+        { varName: '--hud-panel-position-bottom', property: 'bottom', invert: true }
     ]);
 
     draggable.register('#notification-container',

@@ -1,0 +1,638 @@
+/*
+ * Focused-car HUD: merges the old broadcast telemetry and damage panels into a single
+ * racing-game style cluster. Telemetry and damage live side by side under one surface
+ * so the operator only has to position one panel.
+ */
+
+#hud-panel
+{
+    --hud-accent: var(--hud-class-color, var(--starting-grid-accent-color));
+    --hud-surface-fill: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, transparent 48%), var(--surface-color);
+
+    right: var(--hud-panel-position-right);
+    bottom: var(--hud-panel-position-bottom);
+
+    width: var(--hud-panel-width);
+    color: var(--text-color-primary);
+    font-size: 1rem;
+
+    position: fixed;
+    z-index: var(--z-index-panel);
+    display: flex;
+
+    background: var(--hud-surface-fill);
+    border-top: 2px solid var(--hud-accent);
+    box-shadow: var(--surface-shadow);
+    backdrop-filter: var(--surface-blur);
+    overflow: hidden;
+}
+
+#hud-panel .hud-telemetry
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#hud-panel .hud-header
+{
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 9px;
+
+    background: var(--surface-color-strong);
+    border-bottom: 1px solid var(--surface-divider);
+    white-space: nowrap;
+}
+
+#hud-panel .hud-class-badge
+{
+    padding: 1px 8px;
+
+    background: var(--hud-accent);
+    color: var(--text-color-primary);
+
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+#hud-panel .hud-driver-name
+{
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    color: #f1f4f8;
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+}
+
+#hud-panel .hud-car-number
+{
+    color: #8f9aac;
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+#hud-panel .hud-header-spacer
+{
+    flex: 1 1 auto;
+}
+
+#hud-panel .tyre-box
+{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#hud-panel .tyre-icon
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 21px;
+    height: 21px;
+    border: 2px solid #555;
+    border-radius: 50%;
+
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+#hud-panel .tyre-icon.soft    { border-color: #fff; color: #fff; }
+#hud-panel .tyre-icon.medium  { border-color: #f1c40f; color: #f1c40f; }
+#hud-panel .tyre-icon.hard    { border-color: #ff4757; color: #ff4757; }
+#hud-panel .tyre-icon.wet     { border-color: #3498db; color: #3498db; }
+
+#hud-panel .tyre-icon.mixed
+{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    place-items: center;
+    gap: 1px;
+    border-color: transparent;
+}
+
+#hud-panel .tyre-icon.mixed .tyre-dot
+{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+#hud-panel .tyre-age-wrap
+{
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+}
+
+#hud-panel .tyre-age
+{
+    color: #e8edf5;
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#hud-panel .tyre-age-label
+{
+    color: #8590a3;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+#hud-panel .hud-rpm-strip
+{
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 9px 0;
+}
+
+#hud-panel .hud-rpm-seg
+{
+    flex: 1 1 0;
+    height: 7px;
+
+    background: rgba(255, 255, 255, 0.09);
+    transform: skewX(-18deg);
+    transition: background-color 0.05s linear, box-shadow 0.05s linear;
+}
+
+#hud-panel .hud-rpm-seg.active.green
+{
+    background: var(--timing-green);
+    box-shadow: 0 0 6px rgba(46, 213, 115, 0.65);
+}
+
+#hud-panel .hud-rpm-seg.active.yellow
+{
+    background: #ffae00;
+    box-shadow: 0 0 6px rgba(255, 174, 0, 0.65);
+}
+
+#hud-panel .hud-rpm-seg.active.red
+{
+    background: var(--brake-color);
+    box-shadow: 0 0 7px rgba(255, 59, 59, 0.75);
+}
+
+#hud-panel .hud-body
+{
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+#hud-panel .hud-cluster
+{
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 7px 11px 8px;
+    border-right: 1px solid var(--surface-divider);
+}
+
+#hud-panel .hud-speedo
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 93px;
+}
+
+#hud-panel .hud-speed-value
+{
+    font-size: 54px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+    text-shadow: 0 0 16px rgba(0, 170, 255, 0.22);
+}
+
+#hud-panel .hud-speed-unit
+{
+    margin-top: 2px;
+
+    color: #8fb4cc;
+    font-size: 8.7px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+}
+
+#hud-panel .hud-gear-box
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+
+    width: 60px;
+    height: 60px;
+
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 2px solid var(--hud-accent);
+}
+
+#hud-panel .hud-gear-label
+{
+    font-size: 33.6px;
+    font-weight: 900;
+    line-height: 0.95;
+}
+
+#hud-panel .hud-gear-label.redline
+{
+    color: var(--brake-color);
+    animation: hud-redline 0.18s steps(2) infinite;
+}
+
+@keyframes hud-redline
+{
+    50% { opacity: 0.35; }
+}
+
+#hud-panel .hud-rpm-number
+{
+    color: #93a0b4;
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 7.8px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+#hud-panel .hud-pedals
+{
+    display: flex;
+    align-self: stretch;
+    gap: 8px;
+}
+
+#hud-panel .hud-pedal
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+}
+
+#hud-panel .hud-pedal-value
+{
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 9.3px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+#hud-panel .hud-pedal-track
+{
+    position: relative;
+    width: 11px;
+    height: 57px;
+
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+#hud-panel .hud-pedal-fill
+{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 0;
+    transition: height 0.06s linear;
+}
+
+#hud-panel .hud-pedal-fill.throttle { background: var(--throttle-color); box-shadow: 0 0 8px rgba(0, 255, 136, 0.45); }
+#hud-panel .hud-pedal-fill.brake    { background: var(--brake-color); box-shadow: 0 0 8px rgba(255, 59, 59, 0.45); }
+
+#hud-panel .hud-pedal-label
+{
+    color: #7d889a;
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1;
+}
+
+#hud-panel .hud-timing
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    padding: 7px 9px 8px;
+}
+
+#hud-panel .hud-label
+{
+    color: #8590a2;
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+}
+
+#hud-panel .hud-times
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 7px;
+}
+
+#hud-panel .hud-time-cell
+{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 1px 5px;
+
+    background: rgba(255, 255, 255, 0.045);
+    border-left: 2px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+}
+
+#hud-panel .hud-time,
+#hud-panel .hud-gap
+{
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+}
+
+#hud-panel .hud-gap
+{
+    color: #d5dce8;
+}
+
+#hud-panel .hud-time.lap-green
+{
+    background: var(--timing-green);
+    color: var(--timing-text-dark);
+    padding: 0 4px;
+}
+
+#hud-panel .hud-time.lap-yellow
+{
+    background: var(--timing-yellow);
+    color: var(--timing-text-dark);
+    padding: 0 4px;
+}
+
+#hud-panel .hud-time.lap-purple
+{
+    background: var(--timing-purple);
+    color: var(--timing-text-dark);
+    padding: 0 4px;
+}
+
+#hud-panel .hud-live-row
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#hud-panel .hud-delta-wrap,
+#hud-panel .hud-energy-wrap
+{
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#hud-panel .hud-energy-wrap
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#hud-panel .hud-delta
+{
+    min-width: 58px;
+    padding: 1px 5px;
+
+    background: var(--timing-bg);
+    color: #c7ceda;
+
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 0.76rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    text-align: center;
+}
+
+#hud-panel .hud-delta.gaining
+{
+    background: var(--timing-green);
+    color: var(--timing-text-dark);
+}
+
+#hud-panel .hud-delta.losing
+{
+    background: var(--brake-color);
+    color: var(--text-color-primary);
+}
+
+#hud-panel .hud-energy-bar
+{
+    flex: 1 1 auto;
+    min-width: 24px;
+    height: 6px;
+
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 1px;
+    overflow: hidden;
+}
+
+#hud-panel .hud-energy-fill
+{
+    width: 0;
+    height: 100%;
+
+    background: var(--timing-green);
+    transition: width 0.15s linear, background-color 0.15s linear;
+}
+
+#hud-panel .hud-energy-wrap.low .hud-energy-fill { background: var(--timing-yellow); }
+#hud-panel .hud-energy-wrap.critical .hud-energy-fill { background: var(--brake-color); }
+
+#hud-panel .hud-energy-value
+{
+    min-width: 42px;
+    text-align: right;
+
+    color: #e8edf5;
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 0.74rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#hud-panel .hud-energy-value.low { color: var(--timing-yellow); }
+#hud-panel .hud-energy-value.critical { color: var(--brake-color); }
+
+#hud-panel .hud-sectors
+{
+    display: flex;
+    gap: 7px;
+}
+
+#hud-panel .hud-sector
+{
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#hud-panel .hud-sector-time,
+#hud-panel .hud-sector-best
+{
+    background: var(--timing-bg-inactive);
+    color: #aab3c2;
+
+    font-family: 'FiraCode Nerd Font', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+    text-align: center;
+}
+
+#hud-panel .hud-sector-time.inactive,
+#hud-panel .hud-sector-best.inactive
+{
+    background: rgba(255, 255, 255, 0.035);
+    color: #6f7a8c;
+}
+
+#hud-panel .hud-sector-time.green,
+#hud-panel .hud-sector-best.green
+{
+    background: var(--timing-green);
+    color: var(--timing-text-dark);
+}
+
+#hud-panel .hud-sector-time.yellow,
+#hud-panel .hud-sector-best.yellow
+{
+    background: var(--timing-yellow);
+    color: var(--timing-text-dark);
+}
+
+#hud-panel .hud-sector-time.purple,
+#hud-panel .hud-sector-best.purple
+{
+    background: var(--timing-purple);
+    color: var(--timing-text-dark);
+}
+
+#hud-panel .mini-sectors
+{
+    display: flex;
+    gap: 2px;
+}
+
+#hud-panel .mini-block
+{
+    flex: 1 1 0;
+    height: 5px;
+
+    background: #2a2a2a;
+    border-radius: 1px;
+    opacity: 0.55;
+}
+
+#hud-panel .mini-block.green  { background: var(--timing-green); opacity: 1; }
+#hud-panel .mini-block.yellow { background: var(--timing-yellow); opacity: 1; }
+#hud-panel .mini-block.purple { background: var(--timing-purple); opacity: 1; }
+
+/*************** Damage module ***************/
+
+#hud-panel .hud-damage
+{
+    flex: 0 0 72px;
+    display: flex;
+    flex-direction: column;
+
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, transparent 70%);
+    border-left: 1px solid var(--surface-divider);
+}
+
+#hud-panel .hud-damage-title
+{
+    padding: 4px 0 3px;
+
+    color: #8b95a8;
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    text-align: center;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+#hud-panel .hud-damage-body
+{
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px 8px 5px;
+}
+
+#hud-panel .hud-damage-vehicle
+{
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+#hud-panel .hud-damage-vehicle svg
+{
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+}

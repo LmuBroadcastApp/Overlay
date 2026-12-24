@@ -120,7 +120,7 @@
             map:      { enabled: true, position_right: '1rem', position_top: '30rem' },
             replay:   { enabled: true, position_left: '1rem', position_top: '1rem' },
             relative: { enabled: true, position_bottom: '1rem', position_left: '1rem', font_weight: 550, font_size: '1em', panel_width: '500px' },
-            damage:   { enabled: true, position_right: 'calc(var(--driver-panel-width) + 2rem)', position_bottom: '1rem', width: '128px' },
+            hud:      { enabled: true, position_right: '1rem', position_bottom: '7.5rem', width: '720px' },
             notifications:
             {
                 enabled: true,
@@ -130,7 +130,6 @@
                 race_winner: true, track_limits: false, possible_fast_lap: false,
                 duration_sec: 5, impact_threshold: 500
             },
-            telemetry: { enabled: true, gauge_size: '60px' },
             grid:
             {
                 enabled: true,
@@ -169,7 +168,6 @@
             vehicle_class: 'multiclass',
             sector_bars: true,
             hide_dnf: false,
-            focus_panel: new URLSearchParams(window.location.search).get('panel') || 'driver',
             show_last_pitstop: true,
             show_starting_grid: window.location.search.includes('grid') && !window.location.search.includes('classification'),
             show_current_classification: window.location.search.includes('classification'),
@@ -314,7 +312,14 @@
                 speed: 0, gear: 0, rpm: 0, max_rpm: 9000,
                 throttle: 0, brake: 0,
                 fuel: cfg.fuel || 0, ve: cfg.ve || 0,
-                delta: 0
+                delta: 0,
+                tires:
+                [
+                    { detached: false, flat: false },
+                    { detached: false, flat: true },
+                    { detached: false, flat: false },
+                    { detached: false, flat: false }
+                ]
             },
 
             /** mock-internal */

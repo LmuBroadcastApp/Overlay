@@ -1,20 +1,32 @@
 /**
- * @fileoverview Renders the focused-car telemetry overlay with gauges and sector state.
+ * @fileoverview Renders the focused-car HUD, merging live telemetry and vehicle damage
+ * into a single racing-game style cluster.
  */
 
-/**
- * Displays live telemetry, lap deltas, sector colors, mini sectors, and tire age.
- */
+/** @brief Fill styles for SVG damage regions, keyed by severity tier. Tier 0 is the template's original fill. */
+const DAMAGE_REGION_FILLS =
+{
+    0: { color: '#ebebeb', opacity: 1.00 },
+    1: { color: '#facc15', opacity: 0.78 },
+    2: { color: '#f97316', opacity: 0.85 },
+    3: { color: '#ef4444', opacity: 0.90 }
+};
+
 const TIRE_ICON_STATES = ['wet', 'soft', 'medium', 'hard'];
 const SECTOR_STATES = ['inactive', 'green', 'yellow', 'purple'];
-const LAP_STATES = ['bg-green', 'bg-yellow', 'bg-purple'];
+const LAP_STATES = ['lap-green', 'lap-yellow', 'lap-purple'];
 const DELTA_STATES = ['gaining', 'losing'];
 const ENERGY_STATES = ['low', 'critical'];
 
-class TelemetryPanel
+/** @brief RPM shift-light strip layout, shared with the segment strip in index.html. */
+const RPM_STRIP_SEGMENTS = 15;
+const RPM_STRIP_RED = 3;
+const RPM_STRIP_YELLOW = 3;
+
+class HudPanel
 {
     /**
-     * Creates a telemetry panel and subscribes to shared overlay state.
+     * Creates the HUD panel and subscribes to shared overlay state.
      * @param {string} selector CSS selector for the panel root element.
      * @param {StateManager} stateManager Shared state store.
      */
@@ -25,7 +37,7 @@ class TelemetryPanel
 
         if (!this.element)
         {
-            console.error(`TelemetryPanel: Element ${selector} not found`);
+            console.error(`HudPanel: Element ${selector} not found`);
             return;
         }
 
@@ -34,23 +46,33 @@ class TelemetryPanel
 
         this.standings = null;
         this.vehicle = null;
+        this.classBestMiniSectors = [];
+        this.tireIconKey = null;
 
-        this.throttleFill = document.getElementById('throttleFill');
-        this.brakeFill = document.getElementById('brakeFill');
-        this.throttleValue = document.getElementById('throttleValue');
-        this.brakeValue = document.getElementById('brakeValue');
-        this.speedValue = document.getElementById('speedValue');
-        this.rpmNumber = document.getElementById('rpmNumber');
-        this.gearLabel = document.getElementById('gearLabel');
+        this.classBadge = this.element.querySelector('.hud-class-badge');
+        this.driverName = this.element.querySelector('.hud-driver-name');
+        this.carNumber = this.element.querySelector('.hud-car-number');
+        this.tyreIcon = this.element.querySelector('.tyre-icon');
+        this.tyreAge = this.element.querySelector('.tyre-age');
+
+        this.rpmSegments = Array.from(this.element.querySelectorAll('.hud-rpm-seg'));
+        this.speedValue = this.element.querySelector('.hud-speed-value');
+        this.gearLabel = this.element.querySelector('.hud-gear-label');
+        this.rpmNumber = this.element.querySelector('.hud-rpm-number');
+        this.throttleFill = this.element.querySelector('.hud-pedal-fill.throttle');
+        this.brakeFill = this.element.querySelector('.hud-pedal-fill.brake');
+        this.throttleValue = this.element.querySelector('.throttle-value');
+        this.brakeValue = this.element.querySelector('.brake-value');
 
         this.lastLapTime = this.element.querySelector('.last-lap-time');
         this.gapToNext = this.element.querySelector('.gap-to-next');
         this.bestLapTime = this.element.querySelector('.best-lap-time');
         this.gapToLeader = this.element.querySelector('.gap-to-ldr');
-        this.deltaValue = this.element.querySelector('.delta-value');
-        this.driverName = this.element.querySelector('.telemetry-driver-name');
+        this.deltaValue = this.element.querySelector('.hud-delta');
         this.energyLabel = this.element.querySelector('.energy-label');
-        this.energyValue = this.element.querySelector('.energy-value');
+        this.energyValue = this.element.querySelector('.hud-energy-value');
+        this.energyWrap = this.element.querySelector('.hud-energy-wrap');
+        this.energyFill = this.element.querySelector('.hud-energy-fill');
 
         this.currentSectors = [];
         this.bestSectors = [];
@@ -67,51 +89,30 @@ class TelemetryPanel
             this.miniBlocks.push(Array.from(container.querySelectorAll('.mini-block')));
         }
 
-        this.speedChart = this._createGaugeChart('speedChart', '#00aaff', this.maxSpeed);
-        this.rpmChart = this._createGaugeChart('rpmChart', '#00ff88', this.maxRpm);
-
-        this.classBestMiniSectors = [];
-        this.tireIconKey = null;
+        this.svgNodes = null;
+        this._initRpmStrip();
+        this._loadTemplate();
         this.stateManager.subscribe(this.handleStateChange.bind(this));
     }
 
     /**
-     * Creates a doughnut gauge used for speed and RPM.
-     * @param {string} canvasId Canvas element ID.
-     * @param {string} color Active arc color.
-     * @param {number} max Maximum gauge value.
-     * @returns {Chart} Configured chart instance.
+     * Assigns the fixed green/yellow/red zones to the RPM strip segments.
      */
-    _createGaugeChart(canvasId, color, max)
+    _initRpmStrip()
     {
-        return new Chart(
-            document.getElementById(canvasId),
-            {
-                type: 'doughnut',
-                data:
-                {
-                    datasets:
-                    [{
-                        data: [0, max],
-                        backgroundColor: [color, 'rgba(255,255,255,0.08)'],
-                        borderWidth: 0
-                    }]
-                },
-                options:
-                {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    rotation: -135,
-                    circumference: 270,
-                    cutout: '75%',
-                    plugins: { legend: { display: false }, tooltip: { enabled: false } }
-                }
-            }
-        );
+        this.rpmSegments.forEach((segment, i) =>
+        {
+            const fromEnd = this.rpmSegments.length - i;
+            const zone = fromEnd <= RPM_STRIP_RED ? 'red'
+                : fromEnd <= RPM_STRIP_RED + RPM_STRIP_YELLOW ? 'yellow'
+                : 'green';
+
+            segment.classList.add(zone);
+        });
     }
 
     /**
-     * Stores standings updates. Visibility is handled by ApplyPanelVisibility in main.js.
+     * Stores standings updates and resolves the focused vehicle.
      * @param {string} key Updated state key.
      * @param {*} value Updated value.
      */
@@ -123,6 +124,72 @@ class TelemetryPanel
             this.vehicle = value ? StandingsGetFocus(value) : null;
             this.classBestMiniSectors = this._getClassBestMiniSectors();
         }
+    }
+
+    /**
+     * Loads the base and damage SVG templates and layers the damage template on top.
+     */
+    _loadTemplate()
+    {
+        const container = this.element.querySelector('.hud-damage-vehicle');
+        if (!container) return;
+
+        const loadSvg = url => fetch(url)
+            .then(response =>
+            {
+                if (!response.ok)
+                {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                return response.text();
+            })
+            .then(markup =>
+            {
+                const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+                const root = parsed.documentElement;
+
+                if (!root || root.nodeName.toLowerCase() !== 'svg')
+                {
+                    throw new Error('Invalid SVG markup');
+                }
+
+                const svg = document.importNode(root, true);
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                return svg;
+            });
+
+        Promise.all([
+              loadSvg('../shared/img/misc/gt3-base.svg'),
+              loadSvg('../shared/img/misc/gt3-dmg.svg')
+            ])
+            .then(([baseSvg, dmgSvg]) =>
+            {
+                container.replaceChildren(baseSvg, dmgSvg);
+
+                const corners =
+                [
+                    'fl', 'fr',
+                    'rl', 'rr'
+                ];
+
+                this.svgNodes =
+                {
+                    body:
+                    {
+                        dmg_f: dmgSvg.querySelector('#dmg_f'),
+                        dmg_l: dmgSvg.querySelector('#dmg_l'),
+                        dmg_r: dmgSvg.querySelector('#dmg_r'),
+                        dmg_b: dmgSvg.querySelector('#dmg_b'),
+                        dmg_wing: dmgSvg.querySelector('#dmg_wing')
+                    },
+                    wheels: corners.map(corner => dmgSvg.querySelector(`#wheel_${corner}`))
+                };
+
+                this.update();
+            })
+            .catch(error => console.error('HudPanel: Failed to load vehicle template', error));
     }
 
     /**
@@ -145,55 +212,44 @@ class TelemetryPanel
     }
 
     /**
-     * Computes the RPM gauge color based on proximity to the rev limit.
+     * Updates the RPM shift-light strip from the current engine speed.
      * @param {number} rpm Current RPM.
-     * @param {number} maxRpm Gauge maximum RPM.
-     * @returns {string} CSS color string.
+     * @param {number} maxRpm Rev limit.
      */
-    _getRPMColor(rpm, maxRpm)
+    _updateRpmStrip(rpm, maxRpm)
     {
-        const RED = 'rgb(255, 59, 59)';
-        const YELLOW = 'rgb(255, 170, 0)';
-        const GREEN = 'rgb(0, 255, 136)';
+        const ratio = maxRpm > 0 ? rpm / maxRpm : 0;
+        const active = Math.max(0, Math.min(this.rpmSegments.length, Math.ceil(ratio * this.rpmSegments.length)));
 
-        const redZone = maxRpm - maxRpm * 0.1;
-        const yellowZone = maxRpm - maxRpm * 0.2;
-
-        if (rpm > redZone) return RED;
-        if (rpm > yellowZone) return YELLOW;
-        return GREEN;
+        this.rpmSegments.forEach((segment, i) => segment.classList.toggle('active', i < active));
     }
 
     /**
-     * Updates speed, RPM, gear, throttle, and brake widgets.
+     * Updates speed, gear, RPM strip, throttle, and brake widgets.
      */
     _updateGauges()
     {
         const telemetry = this.vehicle.telemetry;
         if (!telemetry) { return; }
 
+        const maxRpm = telemetry.max_rpm > 0 ? telemetry.max_rpm : this.maxRpm;
         const speed = Math.min(telemetry.speed, this.maxSpeed);
         const gear = telemetry.gear;
-        const rpm = telemetry.rpm;
+        const rpm = Math.max(0, telemetry.rpm);
 
-        this.speedChart.data.datasets[0].data = [speed, this.maxSpeed - speed];
-        this.rpmChart.data.datasets[0].data = [rpm, telemetry.max_rpm - rpm];
-        this.rpmChart.data.datasets[0].backgroundColor[0] = this._getRPMColor(rpm, telemetry.max_rpm);
-
-        this.rpmNumber.textContent = Math.round(rpm);
         this.speedValue.textContent = Math.round(speed);
         this.gearLabel.textContent = gear < 0 ? 'R' : gear === 0 ? 'N' : gear;
+        this.gearLabel.classList.toggle('redline', gear > 0 && rpm > maxRpm * 0.9);
+        this.rpmNumber.textContent = Math.round(rpm);
+        this._updateRpmStrip(rpm, maxRpm);
 
-        /** Flash the gear label red near the rev limit as a shift indicator. */
-        //this.gearLabel.classList.toggle('redline', rpm > telemetry.max_rpm * 0.9);
+        const throttle = Math.max(0, Math.min(1, telemetry.throttle));
+        const brake = Math.max(0, Math.min(1, telemetry.brake));
 
-        this.throttleFill.style.width = (telemetry.throttle * 100) + '%';
-        this.brakeFill.style.width = (telemetry.brake * 100) + '%';
-        this.throttleValue.textContent = Math.round(telemetry.throttle * 100);
-        this.brakeValue.textContent = Math.round(telemetry.brake * 100);
-
-        this.speedChart.update();
-        this.rpmChart.update();
+        this.throttleFill.style.height = (throttle * 100) + '%';
+        this.brakeFill.style.height = (brake * 100) + '%';
+        this.throttleValue.textContent = Math.round(throttle * 100);
+        this.brakeValue.textContent = Math.round(brake * 100);
     }
 
     /**
@@ -339,8 +395,14 @@ class TelemetryPanel
      */
     _updateBestLap(bestLap)
     {
+        if (!IsValidTime(this.vehicle.best_lap))
+        {
+            this._setStateClass(this.bestLapTime, LAP_STATES, '');
+            return;
+        }
+
         const isClassBest = bestLap.lap != null && Math.abs(bestLap.lap - this.vehicle.best_lap) < 0.001;
-        this._setStateClass(this.bestLapTime, LAP_STATES, isClassBest ? 'bg-purple' : 'bg-green');
+        this._setStateClass(this.bestLapTime, LAP_STATES, isClassBest ? 'lap-purple' : 'lap-green');
     }
 
     /**
@@ -348,8 +410,14 @@ class TelemetryPanel
      */
     _updateLastLap()
     {
-        const isNewBest = this.vehicle.last_lap <= this.vehicle.best_lap;
-        this._setStateClass(this.lastLapTime, LAP_STATES, isNewBest ? 'bg-purple' : 'bg-yellow');
+        if (!IsValidTime(this.vehicle.last_lap))
+        {
+            this._setStateClass(this.lastLapTime, LAP_STATES, '');
+            return;
+        }
+
+        const isNewBest = !IsValidTime(this.vehicle.best_lap) || this.vehicle.last_lap <= this.vehicle.best_lap;
+        this._setStateClass(this.lastLapTime, LAP_STATES, isNewBest ? 'lap-purple' : 'lap-yellow');
     }
 
     /**
@@ -385,8 +453,8 @@ class TelemetryPanel
             laps = Math.max(0, laps);
         }
 
-        this.element.querySelector('.tyre-age').textContent = laps;
-        this._updateTireIcon(this.element.querySelector('.tyre-icon'));
+        this.tyreAge.textContent = laps;
+        this._updateTireIcon(this.tyreIcon);
     }
 
     /**
@@ -446,29 +514,37 @@ class TelemetryPanel
         {
             this.energyLabel.textContent = 'NRG';
             this.energyValue.textContent = '-';
+            this.energyFill.style.width = '0%';
+            this._setStateClass(this.energyWrap, ENERGY_STATES, '');
             this._setStateClass(this.energyValue, ENERGY_STATES, '');
             return;
         }
 
         const amount = hasVe ? ve : fuel;
+        const state = amount < 10 ? 'critical' : amount < 30 ? 'low' : '';
 
         this.energyLabel.textContent = hasVe ? 'NRG' : 'FUEL';
         this.energyValue.textContent = amount.toFixed(0) + (hasVe ? '%' : 'L');
+        this.energyFill.style.width = Math.max(0, Math.min(100, amount)) + '%';
 
-        const state = amount < 10 ? 'critical' : amount < 30 ? 'low' : '';
+        this._setStateClass(this.energyWrap, ENERGY_STATES, state);
         this._setStateClass(this.energyValue, ENERGY_STATES, state);
     }
 
     /**
-     * Updates timing, sector, mini-sector, and tire information.
+     * Updates timing, sector, mini-sector, energy, and tire information.
      */
     _updateTelemetry()
     {
         const bestSectors = GetBestSectors(this.standings, this.vehicle.vehicle_class);
         const bestLap = GetBestLapTime(this.standings, this.vehicle.vehicle_class);
 
-        this.lastLapTime.textContent = LaptimeToString(this.vehicle.last_lap);
+        this.classBadge.textContent = this.vehicle.vehicle_class ?? '';
         this.driverName.textContent = this.vehicle.driver ?? '';
+        this.carNumber.textContent = this.vehicle.vehicle_number ? `#${this.vehicle.vehicle_number}` : '';
+        this.element.style.setProperty('--hud-class-color', ColorFromVehicleClass(this.vehicle.vehicle_class));
+
+        this.lastLapTime.textContent = LaptimeToString(this.vehicle.last_lap);
         this.gapToNext.textContent = this.vehicle.delta_to_next.toFixed(3);
         this.bestLapTime.textContent = LaptimeToString(this.vehicle.best_lap);
         this.gapToLeader.textContent = this.vehicle.delta_to_class_leader.toFixed(3);
@@ -496,7 +572,144 @@ class TelemetryPanel
     }
 
     /**
-     * Refreshes the telemetry panel for the current focused vehicle.
+     * Refreshes the focused car's vehicle damage template coloring.
+     */
+    _updateDamage()
+    {
+        const vehicle = this.vehicle;
+
+        if (this.svgNodes === null)
+        {
+            return;
+        }
+
+        const levels = vehicle.damage_levels;
+        const bodyTier = this._tierFromPercent(this._number(vehicle.damage));
+
+        let frontTier = bodyTier;
+        let leftTier = bodyTier;
+        let rightTier = bodyTier;
+        let backTier = bodyTier;
+        let wingTier = bodyTier;
+
+        if (levels !== null)
+        {
+            const levelTier = index => this._tierFromLevel(levels[index]);
+
+            // Front       : 0
+            // Rear        : 4
+            //
+            // Front left  : 1
+            // Left        : 2
+            // Rear left   : 3
+            //
+            // Front right : 7
+            // Right       : 6
+            // Rear right  : 5
+
+            frontTier = Math.max(levelTier(0), levelTier(1), levelTier(7));
+            leftTier = levelTier(2);
+            rightTier = levelTier(6);
+            backTier = Math.max(levelTier(3), levelTier(4), levelTier(5));
+            wingTier = this._tierFromLevel(vehicle.detached ? 3 : 0);
+        }
+
+        const body = this.svgNodes.body;
+        this._paint(body.dmg_f, frontTier);
+        this._paint(body.dmg_l, leftTier);
+        this._paint(body.dmg_r, rightTier);
+        this._paint(body.dmg_b, backTier);
+        this._paint(body.dmg_wing, wingTier);
+
+        const tires = vehicle.telemetry?.tires ?? [];
+
+        this.svgNodes.wheels.forEach((wheel, i) =>
+        {
+            const tire = tires[i];
+            this._paintWheel(wheel, tire?.detached === true, tire?.flat === true);
+        });
+    }
+
+    /**
+     * Normalizes an optional numeric field to a non-negative value.
+     * @param {*} value Raw field value.
+     * @returns {number} Non-negative damage value.
+     */
+    _number(value)
+    {
+        return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    /**
+     * Converts a damage percentage into a severity tier.
+     * @param {number} value Damage percentage.
+     * @returns {number} 0 none, 1 light, 2 moderate, 3 heavy.
+     */
+    _tierFromPercent(value)
+    {
+        if (value <= 0) return 0;
+        if (value >= 50) return 3;
+        if (value >= 15) return 2;
+        return 1;
+    }
+
+    /**
+     * Converts an LMU dent severity value into a severity tier.
+     * @param {*} value Raw dent severity (0 none, 1 light, 2+ heavy).
+     * @returns {number} 0 none, 1 light, 2 moderate, 3 heavy.
+     */
+    _tierFromLevel(value)
+    {
+        const level = this._number(value);
+
+        if (level >= 2) return 3;
+        if (level > 0) return 1;
+        return 0;
+    }
+
+    /**
+     * Colors one wheel in the SVG template.
+     * @param {Element} node SVG element to color.
+     * @param {boolean} detached True if the wheel is detached.
+     * @param {boolean} flat True if the wheel is flat.
+     */
+    _paintWheel(node, detached, flat)
+    {
+        if (!node)
+        {
+            return;
+        }
+
+        if (detached)
+        {
+            this._paint(node, 3);
+        }
+        else if (flat)
+        {
+            this._paint(node, 1);
+        }
+        else
+        {
+            this._paint(node, 0);
+        }
+    }
+
+    /**
+     * Applies a severity fill to one SVG region.
+     * @param {Element} node SVG element to color.
+     * @param {number} tier Severity tier.
+     */
+    _paint(node, tier)
+    {
+        if (!node) return;
+        const fill = DAMAGE_REGION_FILLS[tier] ?? DAMAGE_REGION_FILLS[0];
+
+        node.style.fill = fill.color;
+        node.style.fillOpacity = String(fill.opacity);
+    }
+
+    /**
+     * Refreshes the HUD for the current focused vehicle.
      */
     update()
     {
@@ -507,5 +720,6 @@ class TelemetryPanel
 
         this._updateTelemetry();
         this._updateGauges();
+        this._updateDamage();
     }
 }
