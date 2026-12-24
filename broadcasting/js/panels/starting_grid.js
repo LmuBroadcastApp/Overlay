@@ -476,7 +476,7 @@ class StartingGridPanel
         const height = Math.ceil(sourceHeight * scale + padding * 2);
         canvas.style.height = `${height}px`;
 
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = (window.devicePixelRatio || 1) * GetOverlayScale();
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
 

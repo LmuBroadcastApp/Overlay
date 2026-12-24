@@ -17,10 +17,14 @@
      * inside is what stays narrow, because the cards hang off the column gaps and would slide to
      * the window edges if this were left to fill the width.
      */
-    height: 100vh;
+    height: calc(100% / var(--overlay-scale));
+    width: calc(100% / var(--overlay-scale));
 
     position: relative;
     overflow: hidden;
+
+    transform: scale(var(--overlay-scale));
+    transform-origin: 0 0;
 
     z-index: var(--z-index-grid);
     display: none;
@@ -898,7 +902,7 @@
 #starting-grid-panel .meta
 {
     position: absolute;
-    padding: 0 1.2vh;
+    padding: 0 calc(var(--overlay-design-height) * 0.012);
 
     bottom: 0;
     right: 0;

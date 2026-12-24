@@ -5,6 +5,14 @@
 /** @brief Usee to disable panels when replay is active. */
 let g_ReplayActive = false;
 
+/** @brief Scale multipliers for the broadcasting overlay presets, relative to the 1920x1080 design stage. */
+const OVERLAY_SCALE_PRESETS =
+{
+    Normal: 1,
+    Medium: 4 / 3,
+    Large: 2
+};
+
 /** @brief Used to enable/disable panels. */
 let g_PanelEnabled =
 {
@@ -156,6 +164,17 @@ function SetStyleVariable(root, name, value)
 }
 
 /**
+ * Returns the active overlay scale multiplier set by the screen preset.
+ *
+ * @returns {number} Scale multiplier relative to the 1920x1080 design stage.
+ */
+function GetOverlayScale()
+{
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--overlay-scale'));
+    return Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
+/**
  * Applies the starting grid pager timing the operator set in the overlay controls: the number of
  * seconds each page stays up. A duration of zero turns the pager off and leaves the grid on page
  * one.
@@ -178,6 +197,10 @@ function SetGridPagerTiming(root, controls)
 function UpdateOverlaySettings(settings)
 {
     const root = document.documentElement;
+
+    // overlay scale preset
+    const scale = OVERLAY_SCALE_PRESETS[settings.scale_preset];
+    if (scale !== undefined) root.style.setProperty('--overlay-scale', `${scale}`);
 
     // standings panel
     g_PanelEnabled.standings = settings.standings?.enabled !== false;

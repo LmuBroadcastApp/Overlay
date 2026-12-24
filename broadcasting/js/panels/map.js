@@ -84,19 +84,21 @@ class TrackMapPanel
             return;
         }
 
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = (window.devicePixelRatio || 1) * GetOverlayScale();
         const w = this.map.size.width;
         const h = this.map.size.height;
+        const pixelWidth = Math.round(w * dpr);
+        const pixelHeight = Math.round(h * dpr);
 
-        if (canvas.width !== w * dpr || canvas.height !== h * dpr)
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight)
         {
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
+            canvas.width = pixelWidth;
+            canvas.height = pixelHeight;
             canvas.style.width = w + 'px';
             canvas.style.height = h + 'px';
         }
 
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
         ctx.clearRect(0, 0, w, h);
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';

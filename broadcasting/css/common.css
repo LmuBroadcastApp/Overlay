@@ -5,6 +5,11 @@
 
 :root
 {
+    /** Design stage the broadcasting layout is authored at, scaled by the screen preset (Normal = 1, Medium = 4/3, Large = 2) */
+    --overlay-design-height: 1080px;
+    --overlay-design-width: 1920px;
+    --overlay-scale: 1;
+
     /** Shared design tokens */
     --text-color-primary: white;                                                        /** Primary text color for panels */
     --text-color-secondary: whitesmoke;                                                 /** Secondary text color (notices, labels) */
@@ -218,6 +223,12 @@ img
 }
 
 
+html, body
+{
+    height: 100%;
+    width: 100%;
+}
+
 body
 {
     font-family: 'Titillium Web', 'FiraCode Nerd Font', 'sans-serif';
@@ -227,6 +238,44 @@ body
     margin: 0;
 
     overflow: hidden;
+}
+
+main
+{
+    position: relative;
+    overflow: hidden;
+
+    height: 100%;
+    width: 100%;
+}
+
+/*
+ * Scale presets size panel contents and boxes around their configured anchor edge, so panel
+ * positions stay exactly where the operator placed them. Fullscreen panels size their design
+ * canvas from the viewport instead, see starting_grid.css and classification.css.
+ */
+#tower-panel, #session-panel, #notification-container, #replay-banner
+{
+    transform: scale(var(--overlay-scale));
+    transform-origin: top left;
+}
+
+#driver-panel, #hud-panel
+{
+    transform: scale(var(--overlay-scale));
+    transform-origin: bottom right;
+}
+
+#weather-panel, #track-map-panel
+{
+    transform: scale(var(--overlay-scale));
+    transform-origin: top right;
+}
+
+#battle-panel
+{
+    transform: scale(var(--overlay-scale));
+    transform-origin: bottom left;
 }
 
 #gradient-background

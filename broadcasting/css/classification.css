@@ -12,10 +12,14 @@
 {
     --classification-card-width: 616px;
 
-    height: 100vh;
+    height: calc(100% / var(--overlay-scale));
+    width: calc(100% / var(--overlay-scale));
 
     position: relative;
     overflow: hidden;
+
+    transform: scale(var(--overlay-scale));
+    transform-origin: 0 0;
 
     z-index: var(--z-index-classification);
     display: none;
@@ -36,7 +40,11 @@
     from
     {
         opacity: 0;
-        transform: translateY(1.2rem);
+        transform: translateY(1.2rem) scale(var(--overlay-scale));
+    }
+    to
+    {
+        transform: translateY(0) scale(var(--overlay-scale));
     }
 }
 
@@ -497,7 +505,7 @@
 /* Rows shrink with the number of cars in the largest class so the whole field fits without scrolling. */
 #classification-panel .classification-table tbody tr
 {
-    height: clamp(2.4rem, calc((100vh - var(--classification-header-height) - 12rem) / var(--classification-rows, 10)), 4.6rem);
+    height: clamp(2.4rem, calc((var(--overlay-design-height) - var(--classification-header-height) - 12rem) / var(--classification-rows, 10)), 4.6rem);
 }
 
 #classification-panel .classification-table td
