@@ -584,8 +584,6 @@
 #hud-panel .mini-block.yellow { background: var(--timing-yellow); opacity: 1; }
 #hud-panel .mini-block.purple { background: var(--timing-purple); opacity: 1; }
 
-/*************** Damage module ***************/
-
 #hud-panel .hud-damage
 {
     flex: 0 0 72px;

@@ -1,3 +1,7 @@
+/*
+ * Track map panel: position and stacking container for the canvas track map rendered by map.js.
+ */
+
 #track-map-panel
 {
     right: var(--map-panel-position-right);

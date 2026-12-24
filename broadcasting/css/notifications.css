@@ -1,3 +1,8 @@
+/*
+ * Notification stack: layout, entry styling and theme colours for race control notifications
+ * (track limits, fast laps, penalties, race winners).
+ */
+
 #notification-container
 {
     font-size: var(--notification-panel-font-size);

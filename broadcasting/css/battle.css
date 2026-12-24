@@ -1,3 +1,8 @@
+/*
+ * Relative/battle panel: compact table of the cars around the focused vehicle, shown while a
+ * battle is active.
+ */
+
 #battle-panel
 {
     bottom: var(--battle-panel-position-bottom);

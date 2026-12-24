@@ -1,3 +1,7 @@
+/*
+ * Shared broadcasting styles: design tokens and per-panel CSS variables, base page and background
+ * setup, the publicity banner, and common class/status colour helpers used by every panel.
+ */
 
 :root
 {

@@ -1,3 +1,8 @@
+/*
+ * Session panel: track and session name, remaining and in-game time, and per-sector flag
+ * indicators, with a neutral top accent.
+ */
+
 #session-panel
 {
     left: var(--session-panel-position-left);
