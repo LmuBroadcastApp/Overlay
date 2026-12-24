@@ -12,52 +12,57 @@
     right: var(--hud-panel-position-right);
     bottom: var(--hud-panel-position-bottom);
 
-    width: var(--hud-panel-width);
-    color: var(--text-color-primary);
-    font-size: 1rem;
-
-    position: fixed;
     z-index: var(--z-index-panel);
+    position: fixed;
+
+    overflow: hidden;
     display: flex;
 
-    background: var(--hud-surface-fill);
+    color: var(--text-color-primary);
+    width: var(--hud-panel-width);
+    font-size: 1rem;
+
     border-top: 2px solid var(--hud-accent);
+    background: var(--hud-surface-fill);
+
     box-shadow: var(--surface-shadow);
     backdrop-filter: var(--surface-blur);
-    overflow: hidden;
 }
 
 #hud-panel .hud-telemetry
 {
-    flex: 1 1 auto;
-    min-width: 0;
     display: flex;
+    flex: 1 1 auto;
+
     flex-direction: column;
+    min-width: 0;
 }
 
 #hud-panel .hud-header
 {
-    display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 3px 9px;
+    display: flex;
 
-    background: var(--surface-color-strong);
+    padding: 3px 9px;
+    gap: 7px;
+
     border-bottom: 1px solid var(--surface-divider);
+    background: var(--surface-color-strong);
     white-space: nowrap;
 }
 
 #hud-panel .hud-class-badge
 {
-    padding: 1px 8px;
-
     background: var(--hud-accent);
     color: var(--text-color-primary);
 
+    padding: 1px 8px;
+    line-height: 1.4;
+
     font-size: 0.62rem;
     font-weight: 800;
+
     letter-spacing: 0.08em;
-    line-height: 1.4;
     text-transform: uppercase;
 
     clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
@@ -65,21 +70,24 @@
 
 #hud-panel .hud-driver-name
 {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    color: #f1f4f8;
-    font-size: 0.84rem;
-    font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1.2;
+
+    color: #f1f4f8;
+    min-width: 0;
+
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    font-size: 0.84rem;
+    font-weight: 700;
 }
 
 #hud-panel .hud-car-number
 {
-    color: #8f9aac;
     font-family: 'FiraCode Nerd Font', monospace;
+    color: #8f9aac;
+
     font-size: 0.72rem;
     font-weight: 700;
 }
@@ -91,19 +99,20 @@
 
 #hud-panel .tyre-box
 {
-    display: flex;
     align-items: center;
+    display: flex;
     gap: 5px;
 }
 
 #hud-panel .tyre-icon
 {
-    display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    display: flex;
 
-    width: 21px;
     height: 21px;
+    width: 21px;
+
     border: 2px solid #555;
     border-radius: 50%;
 
@@ -121,48 +130,53 @@
 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+
+    border-color: transparent;
     place-items: center;
     gap: 1px;
-    border-color: transparent;
 }
 
 #hud-panel .tyre-icon.mixed .tyre-dot
 {
-    width: 7px;
-    height: 7px;
     border-radius: 50%;
+    height: 7px;
+    width: 7px;
 }
 
 #hud-panel .tyre-age-wrap
 {
-    display: flex;
     align-items: baseline;
+    display: flex;
     gap: 3px;
 }
 
 #hud-panel .tyre-age
 {
     color: #e8edf5;
+
     font-family: 'FiraCode Nerd Font', monospace;
+    font-variant-numeric: tabular-nums;
+
     font-size: 0.78rem;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
 }
 
 #hud-panel .tyre-age-label
 {
+    letter-spacing: 0.08em;
     color: #8590a3;
+
     font-size: 0.5rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
 }
 
 #hud-panel .hud-rpm-strip
 {
-    display: flex;
     align-items: center;
-    gap: 2px;
+    display: flex;
+
     padding: 4px 9px 0;
+    gap: 2px;
 }
 
 #hud-panel .hud-rpm-seg
@@ -197,6 +211,7 @@
 {
     display: flex;
     align-items: stretch;
+
     min-width: 0;
     flex: 1 1 auto;
 }
@@ -205,6 +220,7 @@
 {
     flex: 0 0 auto;
     display: flex;
+
     align-items: center;
     gap: 11px;
 
@@ -278,17 +294,19 @@
 #hud-panel .hud-rpm-number
 {
     color: #93a0b4;
+    line-height: 1;
+
     font-family: 'FiraCode Nerd Font', monospace;
+    font-variant-numeric: tabular-nums;
+
     font-size: 7.8px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
 }
 
 #hud-panel .hud-pedals
 {
-    display: flex;
     align-self: stretch;
+    display: flex;
     gap: 8px;
 }
 
@@ -296,25 +314,28 @@
 {
     display: flex;
     flex-direction: column;
-    align-items: center;
+
     justify-content: flex-end;
+    align-items: center;
+
     gap: 3px;
 }
 
 #hud-panel .hud-pedal-value
 {
     font-family: 'FiraCode Nerd Font', monospace;
+    font-variant-numeric: tabular-nums;
+
     font-size: 9.3px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
 }
 
 #hud-panel .hud-pedal-track
 {
     position: relative;
-    width: 11px;
     height: 57px;
+    width: 11px;
 
     background: rgba(255, 255, 255, 0.10);
     border-radius: 2px;
@@ -323,13 +344,13 @@
 
 #hud-panel .hud-pedal-fill
 {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-
-    height: 0;
     transition: height 0.06s linear;
+    position: absolute;
+    height: 0;
+
+    bottom: 0;
+    right: 0;
+    left: 0;
 }
 
 #hud-panel .hud-pedal-fill.throttle { background: var(--throttle-color); box-shadow: 0 0 8px rgba(0, 255, 136, 0.45); }
@@ -338,19 +359,29 @@
 #hud-panel .hud-pedal-label
 {
     color: #7d889a;
+    line-height: 1;
+
+    letter-spacing: 0.08em;
     font-size: 0.5rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1;
 }
 
+/*
+ * Two-column timing block: the lap/gap grid on the left and the sector strip on the right,
+ * vertically centered next to the telemetry cluster. The live delta/energy row lives in the
+ * HUD header.
+ */
 #hud-panel .hud-timing
 {
     flex: 1 1 auto;
+    display: grid;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 5px 8px;
+
+    align-content: center;
+    align-items: center;
 
     padding: 7px 9px 8px;
 }
@@ -358,17 +389,21 @@
 #hud-panel .hud-label
 {
     color: #8590a2;
+    line-height: 1.2;
+
     font-size: 0.52rem;
     font-weight: 800;
     letter-spacing: 0.08em;
-    line-height: 1.2;
 }
 
 #hud-panel .hud-times
 {
+    grid-column: 1;
     display: grid;
+
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px 7px;
+    align-content: center;
+    gap: 3px 8px;
 }
 
 #hud-panel .hud-time-cell
@@ -376,11 +411,12 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 5px;
-    padding: 1px 5px;
 
-    background: rgba(255, 255, 255, 0.045);
+    padding: 1px 2px;
+    gap: 3px;
+
     border-left: 2px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
     white-space: nowrap;
 }
 
@@ -388,9 +424,10 @@
 #hud-panel .hud-gap
 {
     font-family: 'FiraCode Nerd Font', monospace;
-    font-size: 0.76rem;
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
+
+    font-size: 0.74rem;
+    font-weight: 700;
     line-height: 1.45;
 }
 
@@ -422,6 +459,8 @@
 
 #hud-panel .hud-live-row
 {
+    flex: 0 0 auto;
+
     display: flex;
     align-items: center;
     gap: 8px;
@@ -450,9 +489,11 @@
     color: #c7ceda;
 
     font-family: 'FiraCode Nerd Font', monospace;
+    font-variant-numeric: tabular-nums;
+
     font-size: 0.76rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
+
     line-height: 1.4;
     text-align: center;
 }
@@ -494,14 +535,16 @@
 
 #hud-panel .hud-energy-value
 {
-    min-width: 42px;
     text-align: right;
+    min-width: 42px;
 
     color: #e8edf5;
+
     font-family: 'FiraCode Nerd Font', monospace;
+    font-variant-numeric: tabular-nums;
+
     font-size: 0.74rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
 }
 
 #hud-panel .hud-energy-value.low { color: var(--timing-yellow); }
@@ -509,17 +552,21 @@
 
 #hud-panel .hud-sectors
 {
+    grid-column: 2;
+    align-self: center;
+
     display: flex;
     gap: 7px;
 }
 
 #hud-panel .hud-sector
 {
-    flex: 1 1 0;
     min-width: 0;
+    flex: 1 1 0;
+    gap: 2px;
+
     display: flex;
     flex-direction: column;
-    gap: 2px;
 }
 
 #hud-panel .hud-sector-time,
@@ -529,9 +576,11 @@
     color: #aab3c2;
 
     font-family: 'FiraCode Nerd Font', monospace;
+    font-variant-numeric: tabular-nums;
+
     font-size: 0.68rem;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+
     line-height: 1.45;
     text-align: center;
 }
@@ -599,9 +648,11 @@
     padding: 4px 0 3px;
 
     color: #8b95a8;
+    letter-spacing: 0.16em;
+
     font-size: 0.55rem;
     font-weight: 800;
-    letter-spacing: 0.16em;
+
     line-height: 1;
     text-align: center;
 
@@ -612,6 +663,7 @@
 {
     flex: 1 1 auto;
     display: flex;
+
     align-items: center;
     justify-content: center;
 
@@ -621,16 +673,18 @@
 #hud-panel .hud-damage-vehicle
 {
     position: relative;
-    width: 100%;
     height: 100%;
+    width: 100%;
 }
 
 #hud-panel .hud-damage-vehicle svg
 {
     position: absolute;
-    inset: 0;
     display: block;
+
     width: 100%;
     height: 100%;
+
     transform-origin: center;
+    inset: 0;
 }
